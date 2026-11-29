@@ -99,7 +99,7 @@ export function retreatSection(id) {
  return sections.some(([section])=>section===id) ? id : '';
 }
 
-export function renderRetreatExperience(lang,{section='',signedIn=false,intention='',preparation='',reflection='',letter=''}={}) {
+export function renderRetreatExperience(lang,{section='',signedIn=false,intention='',preparation='',reflection='',letter='',now=new Date()}={}) {
  const t=translator(lang);
  const link=(route,label)=>'<a class="button" href="#'+route+'">'+t(label)+'</a>';
  const panel=(key,body)=>'<section class="panel retreat-panel"><h2>'+t(key)+'</h2>'+body+'</section>';
@@ -157,7 +157,7 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
  };
  return '<a class="link" href="#today">'+t('back')+'</a>'+back+'<header class="retreat-feature retreat-hero retreat-hero--edition">'+
   '<h1>RESTART RETREAT</h1><p class="retreat-edition">WHITE &amp; BLACK EXPERIENCE</p><span class="eyebrow">BODY · MIND · SPIRIT</span>'+
-  (section?'':renderRetreatHeroClock(lang)+'<figure class="retreat-hero-figure"><img class="retreat-photo retreat-cover" src="'+media+heroImage+'" alt="" width="1536" height="1152" fetchpriority="high" decoding="async"><figcaption>'+t('atmosphere')+'</figcaption></figure>'+
+  (section?'':renderRetreatHeroClock(lang,now)+'<figure class="retreat-hero-figure"><img class="retreat-photo retreat-cover" src="'+media+heroImage+'" alt="" width="1536" height="1152" fetchpriority="high" decoding="async"><figcaption>'+t('atmosphere')+'</figcaption></figure>'+
    renderRetreatOfficial(lang,{summaryOnly:true})+'<div class="retreat-primary">'+link('retreat/opening','opening')+'</div>'+
    '<div class="retreat-check-progress"><label for="retreat-home-progress">'+t('checklist')+' · '+prepCount+' / 6</label>'+
    '<progress id="retreat-home-progress" value="'+prepCount+'" max="6"></progress></div>')+'</header>'+

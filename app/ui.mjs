@@ -1,3 +1,4 @@
+import {watchAppUpdates} from './app-update.mjs';
 import {bindRetreatGuided,renderRetreatGuided} from './retreat-intention.mjs';
 import {bindRetreatOfficial} from './retreat-official.mjs';
 import {bindRetreatOpening} from './retreat-opening.mjs';
@@ -137,6 +138,7 @@ let journalQuery = '';
 let installPrompt;
 let waitingWorker;
 let applyingUpdate = false;
+let updatedInAnotherTab = false;
 
 function route() {
  const [name, id] = location.hash.slice(1).split('/');
@@ -452,12 +454,14 @@ function refreshBanner() {
   if (reminders.goal && stats.week < current.goal) messages.push(t('remindGoal'));
  }
  const banner = $('#reminder');
- banner.hidden = !messages.length && !waitingWorker;
+ banner.hidden = !messages.length && !waitingWorker && !updatedInAnotherTab;
+ const updateReady=Boolean(waitingWorker)||updatedInAnotherTab;
+ if (updateReady) messages.push(t('updateAvailable'));
  const bannerText = messages.join(' · ');
  const existingUpdate = banner.querySelector('[data-action=update]');
  const linksKey = JSON.stringify(reminderLinks);
  if (banner.firstChild?.textContent === bannerText && banner.dataset.links===linksKey &&
-     Boolean(existingUpdate) === Boolean(waitingWorker)) return;
+     Boolean(existingUpdate) === updateReady) return;
  banner.dataset.links = linksKey;
  banner.replaceChildren(document.createTextNode(bannerText));
  if (reminderLinks.length) {
@@ -472,7 +476,7 @@ function refreshBanner() {
   }
   banner.append(actions);
  }
- if (waitingWorker) {
+ if (updateReady) {
   const button = document.createElement('button');
   button.dataset.action = 'update';
   button.textContent = t('update');
@@ -778,7 +782,7 @@ document.addEventListener('click',async event=>{
   if (waitingWorker) {
    applyingUpdate = true;
    waitingWorker.postMessage({type:'ACTIVATE'});
-  }
+  } else if (updatedInAnotherTab) location.reload();
  } else if (['guide-prev','guide-next','guide-follow'].includes(action)) {
   reviewPracticeStep(action,button);
  } else if (['start','pause','finish','stop'].includes(action)) {
@@ -909,28 +913,20 @@ setInterval(refreshBanner,30000);
 document.addEventListener('visibilitychange',()=>{refreshTimer();refreshBanner()});
 
 if ('serviceWorker' in navigator && !globalThis.Capacitor?.isNativePlatform?.()) {
- navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if (applyingUpdate) location.reload();
- });
+ const hadController=Boolean(navigator.serviceWorker.controller);
  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(registration=>{
-  function offerUpdate() {
-   waitingWorker = registration.active ? registration.waiting : null;
-   refreshBanner();
-  }
-  offerUpdate();
-  registration.addEventListener('updatefound',()=>{
-   registration.installing?.addEventListener('statechange',offerUpdate);
+  watchAppUpdates(registration,{window,document,
+   onUpdate: worker=>{
+    waitingWorker=worker;
+    refreshBanner();
+   },
+   onActivated: ()=>{
+    if (applyingUpdate) location.reload();
+    else if (hadController) {
+     updatedInAnotherTab=true;
+     refreshBanner();
+    }
+   }
   });
-  navigator.serviceWorker.addEventListener('controllerchange',offerUpdate);
-  let lastUpdateCheck = -Infinity;
-  function checkForUpdate() {
-   const now = performance.now();
-   if (!navigator.onLine || document.visibilityState!=='visible' ||
-       registration.installing || registration.waiting || now-lastUpdateCheck<300000) return;
-   lastUpdateCheck = now;
-   registration.update().then(offerUpdate).catch(()=>{});
-  }
-  document.addEventListener('visibilitychange',checkForUpdate);
-  window.addEventListener('online',checkForUpdate);
  }).catch(()=>{});
 }

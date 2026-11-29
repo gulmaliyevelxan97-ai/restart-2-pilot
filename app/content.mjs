@@ -85,6 +85,7 @@ export const strings = {
  site:['Публичный сайт RESTART','RESTART-ın açıq saytı','RESTART public website'],
  offline:['Нет сети · локальные функции доступны','Şəbəkə yoxdur · yerli funksiyalar işləyir','Offline · local features are available'],
  storageError:['Браузер не сохранил данные. Они могут пропасть при закрытии страницы.','Brauzer məlumatları saxlamadı. Səhifəni bağlayanda məlumatlar itə bilər.','The browser could not save data. It may be lost when this page closes.'],
+ updateAvailable:['Доступна новая версия','Yeni versiya mövcuddur','A new version is available'],
  update:['Обновить приложение','Tətbiqi yenilə','Update app'],
  updateConfirm:['Обновить приложение? Несохранённый ввод будет сброшен.','Tətbiq yenilənsin? Yadda saxlanmamış məlumatlar itəcək.','Update the app? Unsaved changes will be cleared.']
 };

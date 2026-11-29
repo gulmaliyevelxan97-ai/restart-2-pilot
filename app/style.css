@@ -455,3 +455,5 @@ html{scroll-padding-block-end:var(--nav-clearance)}
 .retreat-rules{display:grid;gap:.65rem;padding:0;list-style:none}
 .retreat-rules li{display:grid;grid-template-columns:1.25rem minmax(0,1fr);gap:.55rem;padding:.75rem;border-radius:.7rem;background:#ae894d14}
 .retreat-rules span{color:inherit;font-weight:700}
+
+.release-footer{padding:1rem;text-align:center;font-size:.75rem;color:inherit;opacity:.75}
