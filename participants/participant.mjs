@@ -96,10 +96,17 @@ function rememberInvitation(){
  }
 }
 function forgetInvitation(){
+ try{
+  if(localStorage.getItem(invitationKey)===pendingInvitation) localStorage.removeItem(invitationKey);
+ }catch{}
  pendingInvitation=undefined;
- try{localStorage.removeItem(invitationKey);}catch{}
 }
 const oauthKey='restart.participant.oauth';
+const oauthInvitationKey='restart.participant.oauth-invitation.v1';
+function clearGoogleFlow(){
+ sessionStorage.removeItem(oauthKey);
+ sessionStorage.removeItem(oauthInvitationKey);
+}
 async function configureGoogle(){
  try{
   const response=await fetch('https://lpsudmemxqkywkpixgae.supabase.co/auth/v1/settings',{
@@ -115,11 +122,15 @@ el('google').onclick=async()=>{
  const button=el('google');
  button.disabled=true;
  try{
+  // Pin the link to this tab so another invitation cannot replace it during the Google round trip.
+  sessionStorage.setItem(oauthInvitationKey,pendingInvitation??'');
   sessionStorage.setItem(oauthKey,'google');
-  const {error}=await auth.signInWithOAuth({provider:'google',options:{redirectTo:callback,queryParams:{prompt:'select_account'}}});
+  const {error}=await auth.signInWithOAuth({
+   provider:'google',options:{redirectTo:callback,scopes:'openid email profile',queryParams:{prompt:'select_account'}}
+  });
   if(error) throw error;
  }catch{
-  sessionStorage.removeItem(oauthKey);
+  clearGoogleFlow();
   notice('Вход через Google не завершился. Повторите попытку или войдите через email.');
   button.disabled=false;
  }
@@ -356,7 +367,11 @@ async function initialize(){
   fragment.has('error_code')||fragment.has('access_token')||fragment.has('refresh_token');
  if(code||failed){
   const google=sessionStorage.getItem(oauthKey)==='google';
-  sessionStorage.removeItem(oauthKey);
+  const pinnedInvitation=sessionStorage.getItem(oauthInvitationKey);
+  if(google && pinnedInvitation!==null){
+   pendingInvitation=invitationPattern.test(pinnedInvitation)?pinnedInvitation:undefined;
+  }
+  clearGoogleFlow();
   history.replaceState(null,'',url.pathname);
   if(failed){
    show('login');
@@ -398,6 +413,7 @@ guard('register',async ({firstName,lastName,email,password,confirmation,consent}
  if(!pendingInvitation){show('login');notice('Чтобы создать аккаунт, откройте личное приглашение.');return;}
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pendingInvitation));
  const inviteHash=Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,'0')).join('');
+ clearGoogleFlow();
  const {data,error}=await auth.signUp({email,password,options:{emailRedirectTo:callback,data:{full_name:name,registration_data_consent_version:1,retreat_invite_hash:inviteHash}}});
  if(error){
   el('login').elements.email.value=email;
@@ -433,6 +449,7 @@ el('resend-confirmation').onclick=async ()=>{
  if(!email.reportValidity() || action.disabled) return;
  action.disabled=true;
  try{
+  clearGoogleFlow();
   const {error}=await auth.resend({type:'signup',email:email.value.trim(),options:{emailRedirectTo:callback}});
   if(error){notice(error.status===429?'Письмо уже запрашивали недавно. Подождите и проверьте последнее письмо RESTART.':'Не удалось повторно отправить письмо. Попробуйте позже.');return;}
   notice('Если адрес ожидает подтверждения, на него придёт письмо RESTART. Откройте самую свежую ссылку в этом браузере.');
@@ -443,6 +460,7 @@ el('resend-confirmation').onclick=async ()=>{
  }
 };
 guard('recover',async ({email})=>{
+ clearGoogleFlow();
  const {error}=await auth.resetPasswordForEmail(email,{redirectTo:callback});
  if(error){
   notice(error.status===429?'Запросы отправляются слишком часто. Подождите перед повтором и используйте последнее письмо.':'Не удалось отправить письмо. Попробуйте позже.');
