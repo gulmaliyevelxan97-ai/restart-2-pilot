@@ -1,4 +1,5 @@
-import {renderRetreatHeroClock,renderRetreatOfficial} from './retreat-official.mjs';
+import {novemberRetreat} from './retreat-calendar.mjs';
+import {renderRetreatHeroClock,renderRetreatOfficial,renderRetreatCalendarEvent} from './retreat-official.mjs';
 import {retreatChecklistCount} from './retreat-preparation.mjs';
 import {readRetreatLetter} from './retreat-letter.mjs';
 import {readRetreatIntention} from './retreat-intention.mjs';
@@ -99,13 +100,13 @@ export function retreatSection(id) {
  return sections.some(([section])=>section===id) ? id : '';
 }
 
-export function renderRetreatExperience(lang,{section='',signedIn=false,intention='',preparation='',reflection='',letter='',now=new Date()}={}) {
+export function renderRetreatExperience(lang,{section='',signedIn=false,intention='',preparation='',reflection='',letter='',now=new Date(),event,history=[],storage,session,esc}={}) {
  const t=translator(lang);
  const link=(route,label)=>'<a class="button" href="#'+route+'">'+t(label)+'</a>';
  const panel=(key,body)=>'<section class="panel retreat-panel"><h2>'+t(key)+'</h2>'+body+'</section>';
  const restricted='<p>'+t('guest')+'</p>';
  const language=Math.max(0,languages.indexOf(lang));
- const prepCount=retreatChecklistCount();
+ const prepCount=retreatChecklistCount(storage);
  const descriptions=[
   ['Место, правила и вещи','Məkan, qaydalar və əşyalar','Venue, guidelines and packing'],
   ['Твои шаги до встречи','Görüşə qədər addımların','Your steps before we meet'],
@@ -117,8 +118,12 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
  ];
  const icons=['◈','✓','◇','◷','↔','✉','☀'];
  const saved=['Сохранено','Saxlanılıb','Saved'][language];
- const statuses=[prepCount===6?saved:prepCount?prepCount+' / 6':'', '',readRetreatIntention()?saved:'',
-  '', '',readRetreatLetter().text?saved:'',''];
+ const statuses=[prepCount===6?saved:prepCount?prepCount+' / 6':'', '',readRetreatIntention(session)?saved:'',
+  '', '',readRetreatLetter(storage).text?saved:'',''];
+ const returnUpcoming=event?.id===novemberRetreat && !section?'<p><a href="?#retreat">'+['К предстоящему ретриту','Növbəti retritə keç','Go to the upcoming retreat'][language]+'</a></p>':'';
+ const historyLink=history.length && !section?'<section class="panel"><h2>'+['История ретритов','Retritlərin tarixçəsi','Retreat history'][language]+'</h2>'+
+  history.map(row=>'<p><a href="?retreat='+row.id+'#retreat">'+new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'Asia/Baku'}).format(new Date(row.starts_at))+' · '+esc(row.title)+'</a></p>').join('')+'</section>':'';
+ const details=opts=>esc?renderRetreatCalendarEvent(lang,event,opts):renderRetreatOfficial(lang,opts);
  const back=section?'<a class="link retreat-home-link" href="#retreat">'+t('overview')+'</a>':'';
  const nav=section?'':'<nav class="retreat-route" aria-label="'+t('nav')+'"><ol>'+
   sections.slice(1).map(([id,label],i)=>'<li><a href="#retreat/'+id+'"><span class="retreat-step-number" aria-hidden="true">'+
@@ -140,9 +145,10 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
   t('blackAttire')+'</p>'+conceptImage('black-concept.webp')+'</article></div>');
  const content={
   '':()=>panel('welcome','<p>'+t('philosophy')+'</p>')+ (signedIn?'<div id="retreat-event-details-outlet"></div>':'')+concept,
-  programme:()=>renderRetreatOfficial(lang)+(signedIn?panel('programme',link('retreat-programme','programme')):'')+concept,
+  programme:()=>details({programme:true})+(signedIn?panel('programme',link('retreat-programme','programme')):'')+concept,
   opening:()=>panel('opening','<div class="retreat-villa-gallery">'+photo('villa.webp','villa')+photo('villa-pool.webp','pool')+photo('villa-lounge.webp','lounge')+'</div>'+
-    renderRetreatOfficial(lang,{summaryOnly:true})+
+    (event && event.id!==novemberRetreat?'<p class="muted">'+['Фото виллы предыдущего ретрита','Əvvəlki retritin villasından fotolar','Villa photos from the previous retreat'][language]+'</p>':'')+
+    details({summaryOnly:true})+
     (signedIn?'<div id="retreat-event-details-outlet"></div>':'<p>'+['Маршрут доступен в кабинете после одобрения заявки.','Marşrut müraciət təsdiqləndikdən sonra kabinetdə görünür.','Directions appear in your account after approval.'][language]+'</p>'))+attire+panel('packing','<p>'+t('packingNote')+'</p>')+panel('rules','<ul class="retreat-rules">'+['presence','principles','support'].map((key,i)=>
      '<li><span aria-hidden="true">'+['◇','✓','↔'][i]+'</span>'+t(key)+'</li>').join('')+'</ul>')+
     '<section id="retreat-checklist" class="panel retreat-panel"><h2>'+t('checklist')+'</h2>'+preparation+'</section>'+renderRetreatOpening(lang),
@@ -156,10 +162,10 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
     (signedIn?'<div class="actions">'+link('retreat-forms','intention')+link('retreat-connect','connect')+'</div>':'')+'<p>'+t('closing')+'</p>')
  };
  return '<a class="link" href="#today">'+t('back')+'</a>'+back+'<header class="retreat-feature retreat-hero retreat-hero--edition">'+
-  '<h1>RESTART RETREAT</h1><p class="retreat-edition">WHITE &amp; BLACK EXPERIENCE</p><span class="eyebrow">BODY · MIND · SPIRIT</span>'+
-  (section?'':renderRetreatHeroClock(lang,now)+'<figure class="retreat-hero-figure"><img class="retreat-photo retreat-cover" src="'+media+heroImage+'" alt="" width="1536" height="1152" fetchpriority="high" decoding="async"><figcaption>'+t('atmosphere')+'</figcaption></figure>'+
-   renderRetreatOfficial(lang,{summaryOnly:true})+'<div class="retreat-primary">'+link('retreat/opening','opening')+'</div>'+
+  '<h1>RESTART RETREAT</h1><p class="retreat-edition">'+(event && esc && event.title!=='RESTART RETREAT — WHITE & BLACK EXPERIENCE'?esc(event.title):'WHITE &amp; BLACK EXPERIENCE')+'</p><span class="eyebrow">BODY · MIND · SPIRIT</span>'+
+  (section?'':(event || !esc?renderRetreatHeroClock(lang,now,event):'')+'<figure class="retreat-hero-figure"><img class="retreat-photo retreat-cover" src="'+media+heroImage+'" alt="" width="1536" height="1152" fetchpriority="high" decoding="async"><figcaption>'+t('atmosphere')+'</figcaption></figure>'+
+   details({summaryOnly:true})+'<div class="retreat-primary">'+link('retreat/opening','opening')+'</div>'+
    '<div class="retreat-check-progress"><label for="retreat-home-progress">'+t('checklist')+' · '+prepCount+' / 6</label>'+
    '<progress id="retreat-home-progress" value="'+prepCount+'" max="6"></progress></div>')+'</header>'+
-  nav+content[retreatSection(section)]();
+  nav+content[retreatSection(section)]()+historyLink+returnUpcoming;
 }

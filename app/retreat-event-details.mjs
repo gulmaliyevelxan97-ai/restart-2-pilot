@@ -38,11 +38,13 @@ async function rows(query) {
  return data;
 }
 
-export async function readRetreatEventDetails(client,user,mentor=false) {
+export async function readRetreatEventDetails(client,user,mentor=false,eventId=undefined) {
  if (!user?.id || user.is_anonymous) return {groups:[],details:[]};
  let membership=client.from('restart_retreat_members')
   .select('cohort_id,restart_retreat_cohorts(title)').eq('user_id',user.id);
  if (mentor) membership=membership.eq('role','mentor');
+ if (eventId) membership=membership.eq('cohort_id',eventId);
+ if (eventId===null) return {groups:[],details:[]};
  const groups=await rows(membership.order('cohort_id'));
  if (!groups.length) return {groups,details:[]};
  let query=client.from('restart_retreat_event_details')
@@ -113,7 +115,7 @@ export function renderRetreatEventPreview(group,values,lang,esc,now=new Date()) 
  return '<p class="muted">'+t('previewOnly')+'</p>'+renderRetreatEventDetails({groups:[group],details:[row]},lang,esc,now);
 }
 
-export async function retreatEventDetailsPage({outlet,client,user,lang,esc,current,mentor=false}) {
+export async function retreatEventDetailsPage({outlet,client,user,lang,esc,current,mentor=false,eventId}) {
  if (!current() || !user?.id || user.is_anonymous) return;
  const t=labels(lang);
  const refresh='<button type="button" data-event-refresh>'+t('retry')+'</button>';
@@ -140,7 +142,7 @@ export async function retreatEventDetailsPage({outlet,client,user,lang,esc,curre
   if (!current()) return;
   outlet.textContent=t('loading');
   try {
-   snapshot=await readRetreatEventDetails(client,user,mentor);
+   snapshot=await readRetreatEventDetails(client,user,mentor,eventId);
    if (!current()) return;
    const view=mentor?editor():renderRetreatEventDetails(snapshot,lang,esc);
    outlet.innerHTML=(notice?'<p role="status" tabindex="-1">'+t(notice)+'</p>':'')+view+(view?refresh:'');

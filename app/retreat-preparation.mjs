@@ -2,7 +2,7 @@ import {languages} from './state.mjs';
 
 const storageKey='restart.retreat.preparation.v1';
 const reflectionLimit=1200;
-const checklist={
+export const retreatChecklist={
  details:['Уточнил(а) место и время у организатора','Məkanı və vaxtı təşkilatçı ilə dəqiqləşdirdim','I checked the place and time with the organiser'],
  rules:['Ознакомился(-ась) с правилами','Qaydalarla tanış oldum','I read the guidelines'],
  journey:['Ознакомился(-ась) с маршрутом подготовки','Hazırlıq addımları ilə tanış oldum','I reviewed the preparation steps'],
@@ -27,7 +27,7 @@ const index=lang=>Math.max(0,languages.indexOf(lang));
 function normalize(value) {
  const items=Array.isArray(value?.items)?value.items:[];
  return {
-  items:[...Object.keys(checklist),'clothes','water'].filter(item=>items.includes(item)),
+  items:[...Object.keys(retreatChecklist),'clothes','water'].filter(item=>items.includes(item)),
   reflection:typeof value?.reflection==='string'?value.reflection.slice(0,reflectionLimit):''
  };
 }
@@ -41,7 +41,7 @@ export function readRetreatPreparation(storage) {
 }
 
 export function retreatChecklistCount(storage) {
- return readRetreatPreparation(storage).items.filter(item=>Object.hasOwn(checklist,item)).length;
+ return readRetreatPreparation(storage).items.filter(item=>Object.hasOwn(retreatChecklist,item)).length;
 }
 
 export function writeRetreatPreparation(value,storage) {
@@ -56,18 +56,18 @@ export function writeRetreatPreparation(value,storage) {
  }
 }
 
-export function renderRetreatPreparation(lang,esc,storage,reflection=false) {
+export function renderRetreatPreparation(lang,esc,storage,reflection=false,labels={}) {
  const current=readRetreatPreparation(storage);
  const language=index(lang);
- const checked=Object.keys(checklist).filter(item=>current.items.includes(item)).length;
+ const checked=Object.keys(retreatChecklist).filter(item=>current.items.includes(item)).length;
  const t=key=>copy[key][language];
- const items=Object.entries(checklist).map(([key,label])=>'<label class="check"><input type="checkbox" name="'+key+
-   '"'+(current.items.includes(key)?' checked':'')+'>'+label[language]+'</label>').join('');
+ const items=Object.entries(retreatChecklist).map(([key,label])=>'<label class="check"><input type="checkbox" name="'+key+
+   '"'+(current.items.includes(key)?' checked':'')+'>'+esc(labels?.[key]?.[lang] ?? label[language])+'</label>').join('');
  const form='<form data-preparation-form><label>'+t('prompt')+
   '<textarea name="reflection" rows="4" maxlength="'+reflectionLimit+'">'+esc(current.reflection)+'</textarea></label>'+
   '<button type="submit">'+t('save')+'</button></form>';
  return '<div data-retreat-preparation><p>'+t('private')+'</p>'+
-  (reflection ? form : '<h3>'+t('title')+'</h3><p>'+t('progress')+' <span data-preparation-count>'+checked+'</span> / '+Object.keys(checklist).length+'</p><div data-preparation-items>'+items+'</div>')+
+  (reflection ? form : '<h3>'+t('title')+'</h3><p>'+t('progress')+' <span data-preparation-count>'+checked+'</span> / '+Object.keys(retreatChecklist).length+'</p><div data-preparation-items>'+items+'</div>')+
   '<div class="actions"><button type="button" data-preparation-clear>'+t('clear')+'</button></div>'+
   '<p data-preparation-status role="status"></p></div>';
 }
@@ -87,7 +87,7 @@ export function bindRetreatPreparation(outlet,lang,storage) {
  for (const control of controls) control.onchange=()=>{
   const current=readRetreatPreparation(storage);
   const items=selected();
-  if (!writeRetreatPreparation({...current,items:[...items,...current.items.filter(item=>!Object.hasOwn(checklist,item))]},storage)) {
+  if (!writeRetreatPreparation({...current,items:[...items,...current.items.filter(item=>!Object.hasOwn(retreatChecklist,item))]},storage)) {
    control.checked=current.items.includes(control.name);
    show('failed');
    return;

@@ -1,3 +1,4 @@
+import {calendarPhase,retreatDateFormat,novemberRetreat} from './retreat-calendar.mjs';
 import {schoolTimeZone} from './booking-calendar.mjs';
 import {languages} from './state.mjs';
 
@@ -55,20 +56,22 @@ const copy={
 
 const languageIndex=lang=>Math.max(0,languages.indexOf(lang));
 
-export function retreatOfficialClock(now=new Date()) {
+export function retreatOfficialClock(now=new Date(),event) {
+ const start=event?.starts_at ?? retreatStart;
+ const end=event?.ends_at ?? retreatEnd;
  const current=Number(now);
- if (current>=Date.parse(retreatEnd)) return {phase:'ended'};
- if (current>=Date.parse(retreatStart)) return {phase:'inProgress'};
- const total=Math.max(0,Math.ceil((Date.parse(retreatStart)-current)/1000));
+ if (current>=Date.parse(end)) return {phase:'ended'};
+ if (current>=Date.parse(start)) return {phase:'inProgress'};
+ const total=Math.max(0,Math.ceil((Date.parse(start)-current)/1000));
  return {phase:'countdown',days:Math.floor(total/86400),hours:Math.floor(total/3600)%24,
   minutes:Math.floor(total/60)%60,seconds:total%60};
 }
 
 const clockUnits=['days','hours','minutes','seconds'];
 
-export function renderRetreatHeroClock(lang,now=new Date()) {
+export function renderRetreatHeroClock(lang,now=new Date(),event) {
  const t=key=>copy[key][languageIndex(lang)];
- const clock=retreatOfficialClock(now);
+ const clock=retreatOfficialClock(now,event);
  let content='<p>'+t(clock.phase)+'</p>';
  if (clock.phase==='countdown') content+='<div class="retreat-clock-grid">'+
   clockUnits.map(key=>'<div><strong data-clock-unit="'+key+'">'+String(clock[key]).padStart(2,'0')+'</strong><span>'+t(key)+'</span></div>').join('')+'</div>';
@@ -102,7 +105,7 @@ export function renderRetreatOfficial(lang,{now=new Date(),summaryOnly=false}={}
   '</section>';
 }
 
-export function bindRetreatOfficial(outlet,lang) {
+export function bindRetreatOfficial(outlet,lang,event) {
  const timer=outlet.querySelector('[data-retreat-official-clock]');
  let hero=outlet.querySelector('[data-retreat-hero-clock]');
  if (!timer && !hero) return;
@@ -110,10 +113,10 @@ export function bindRetreatOfficial(outlet,lang) {
   const interval=setInterval(()=>{
    if (!hero.isConnected) {clearInterval(interval);return;}
    const now=new Date();
-   const clock=retreatOfficialClock(now);
+   const clock=retreatOfficialClock(now,event);
    if (hero.dataset.phase!==clock.phase) {
     const parent=hero.parentElement;
-    hero.outerHTML=renderRetreatHeroClock(lang,now);
+    hero.outerHTML=renderRetreatHeroClock(lang,now,event);
     hero=parent.querySelector('[data-retreat-hero-clock]');
    } else if (clock.phase==='countdown') {
     for (const node of hero.querySelectorAll('[data-clock-unit]')) node.textContent=String(clock[node.dataset.clockUnit]).padStart(2,'0');
@@ -132,4 +135,29 @@ export function bindRetreatOfficial(outlet,lang) {
   if (retreatOfficialClock(now).phase==='ended') clearInterval(interval);
  },1000);
  return ()=>clearInterval(interval);
+}
+
+export function renderRetreatCalendarEvent(lang,event,{programme=false}={}) {
+ const index=languageIndex(lang);
+ if (!event) return '<p class="muted">'+['Календарь пока недоступен.','Təqvim hazırda əlçatan deyil.','The calendar is currently unavailable.'][index]+'</p>';
+ if (programme && event.id===novemberRetreat) return renderRetreatOfficial(lang);
+ const date=retreatDateFormat(lang);
+ const statuses={
+  registration:['Регистрация открыта','Qeydiyyat açıqdır','Registration open'],
+  preparation:['Подготовка к ретриту','Retritə hazırlıq','Preparing for the retreat'],
+  inProgress:['Ретрит проходит','Retrit davam edir','Retreat underway'],
+  ended:copy.ended
+ };
+ const heading=statuses[calendarPhase(event)][index];
+ const prelim=event.preliminary?'<small>'+['Время предварительное','Saatlar ilkindir','Provisional times'][index]+'</small>':'';
+ const rows=[
+  ['arrives_at',copy.arrival[index]],
+  ['starts_at',['Открытие','Açılış','Opening'][index]],
+  ['ends_at',['Выезд','Yola düşmə','Departure'][index]]
+ ];
+ return '<section class="panel"><h2>'+heading+'</h2>'+prelim+
+  '<dl>'+rows.map(([key,label])=>'<dt>'+label+'</dt><dd>'+date.format(new Date(event[key]))+'</dd>').join('')+'</dl>'+
+  '<small>'+copy.timeZone[index]+'</small>'+
+  (programme?'<p>'+['Опубликованная программа доступна в кабинете участника.','Dərc edilmiş proqram iştirakçı kabinetindədir.','The published programme is available in the participant account.'][index]+'</p><a class="button" href="https://gulmaliyevelxan97-ai.github.io/restart-2-pilot/participants/">'+['Кабинет участника','İştirakçı kabineti','Participant account'][index]+'</a>':'')+
+  '</section>';
 }

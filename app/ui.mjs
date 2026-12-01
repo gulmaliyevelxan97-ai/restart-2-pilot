@@ -1,7 +1,9 @@
+import {loadRetreatCalendar,currentRetreat,calendarPhase,retreatStorage} from './retreat-calendar.mjs';
 import {watchAppUpdates} from './app-update.mjs';
 import {bindRetreatGuided,renderRetreatGuided} from './retreat-intention.mjs';
 import {bindRetreatOfficial} from './retreat-official.mjs';
 import {bindRetreatOpening} from './retreat-opening.mjs';
+import {retreatAnalyticsPage} from './retreat-analytics.mjs';
 import {renderRetreatLetter,bindRetreatLetter} from './retreat-letter.mjs';
 import {retreatControlTitle,retreatControlSection,retreatControlPage} from './retreat-control.mjs';
 import {renderRetreatPreparation,bindRetreatPreparation} from './retreat-preparation.mjs';
@@ -142,7 +144,9 @@ let updatedInAnotherTab = false;
 
 function route() {
  const [name, id] = location.hash.slice(1).split('/');
- if (cloud && (name === 'account' || cloud.recovery)) return {name:'account'};
+ if (cloud && (name === 'account' || cloud.recovery)) return {
+  name:'account',id:!cloud.recovery && id==='register' ? id:undefined
+ };
  if (cloudConfig && ['academy','classes','staff','retreat-mentor','retreat-programme','retreat-request','retreat-forms','retreat-tasks','retreat-connect'].includes(name)) return {name,id};
  if (name === 'practice' && itemFor(id)) return {name, id};
  if (name === 'path' || name === 'journal') {
@@ -377,16 +381,33 @@ function importCounts(counts) {
  return t('cloudCounts').replace('{j}',counts.journal).replace('{p}',counts.practices);
 }
 
-function account() {
+function account(section) {
  const local = repo.read();
  const email = `<label>${t('cloudEmail')}<input name="email" type="email" autocomplete="email" maxlength="254" required></label>`;
+ const registrationNames = `<label>${t('cloudFirstName')}<input name="firstName" autocomplete="given-name" maxlength="80" required></label>
+  <label>${t('cloudLastName')}<input name="lastName" autocomplete="family-name" maxlength="80" required></label>`;
  const password = kind => `<label>${t('cloudPassword')}<input name="password" type="password"
    autocomplete="${kind==='login'?'current-password':'new-password'}" ${kind==='login'?'':'minlength="12"'} maxlength="72" required></label>`;
+ const registrationOptions = `<label>${t('cloudPasswordConfirmation')}<input name="passwordConfirmation" type="password"
+  autocomplete="new-password" minlength="12" maxlength="72" required></label>
+  <label>${t('cloudRegistrationGender')}<select name="gender">
+   <option value="">${t('cloudGenderUnselected')}</option><option value="woman">${t('cloudGenderWoman')}</option>
+   <option value="man">${t('cloudGenderMan')}</option><option value="another">${t('cloudGenderAnother')}</option>
+   <option value="prefer_not_to_say">${t('cloudGenderPreferNotToSay')}</option>
+  </select></label>
+  <label>${t('cloudContentVariant')}<select name="contentVariant">
+   <option value="universal">${t('cloudContentUniversal')}</option>
+   <option value="woman">${t('cloudContentWoman')}</option><option value="man">${t('cloudContentMan')}</option>
+  </select></label>
+  <label class="check"><input name="registrationConsent" type="checkbox" required value="yes">${t('cloudRegistrationConsent')}</label>`;
  const form = (kind,label,fields) => `<form class="panel" data-cloud-auth="${kind}">
   <h2>${t(label)}</h2>${fields}<button class="cta">${t(label)}</button></form>`;
  if (cloud.recovery) return heading('account')+form('password','cloudNewPassword',password('password'));
+ if (!cloud.user && section==='register') return heading('account')+
+  form('register','cloudRegister',registrationNames+email+password('register')+registrationOptions)+
+  '<a class="button" href="#account">'+t('cloudLogin')+'</a>';
  if (!cloud.user) return heading('account')+form('login','cloudLogin',email+password('login'))+
-  form('register','cloudRegister',email+password('register'))+form('reset','cloudReset',email);
+  '<p><a class="button" href="#account/register">'+t('cloudRegister')+'</a></p>'+form('reset','cloudReset',email);
  return heading('account')+`<div class="panel"><p>${esc(cloud.user.email)}</p><p>${t('cloudNetworkNote')}</p>
   <div class="actions"><button data-action="cloud-refresh">${t('cloudSync')}</button>
   <button data-action="cloud-logout">${t('cloudLogout')}</button></div></div>
@@ -410,14 +431,24 @@ function setActive(active) {
 }
 
 const week = selectedDate => renderWeeklyProgram({lang:lang(),sessions:state().sessions,selectedDate});
-const retreat = section => renderRetreatExperience(lang(),{
- section,
- letter: section==='letter' ? renderRetreatLetter(lang(),esc) : '',
- preparation: section==='opening' ? renderRetreatPreparation(lang(),esc) : '',
- reflection: section==='after' ? renderRetreatGuided(lang(),'reflection',esc)+renderRetreatPreparation(lang(),esc,undefined,true) : '',
- signedIn: Boolean(cloud?.user && !cloud.user.is_anonymous),
- intention: section==='intention' ? renderRetreatGuided(lang(),'intention',esc)+(!cloud?.user && readRetreatIntention()?renderRetreatIntention(lang(),readRetreatIntention(),esc):'') : ''
-});
+let retreatCalendar=[];
+const selectedRetreat=()=>retreatCalendar.find(event=>event.id===new URL(location.href).searchParams.get('retreat')) ??
+ currentRetreat(retreatCalendar);
+const retreat = section => {
+ const event=selectedRetreat();
+ if (!event && ['intention','letter','after','opening'].includes(section)) section='';
+ const storage=retreatStorage(localStorage,event);
+ const session=retreatStorage(sessionStorage,event);
+ return renderRetreatExperience(lang(),{
+  section,event,esc,storage,session,
+  history:retreatCalendar.filter(row=>row.id!==event?.id && calendarPhase(row)==='ended'),
+  letter: section==='letter' ? renderRetreatLetter(lang(),esc,storage) : '',
+  preparation: section==='opening' ? renderRetreatPreparation(lang(),esc,storage) : '',
+  reflection: section==='after' ? renderRetreatGuided(lang(),'reflection',esc,session)+renderRetreatPreparation(lang(),esc,storage,true) : '',
+  signedIn: Boolean(cloud?.user && !cloud.user.is_anonymous),
+  intention: section==='intention' ? renderRetreatGuided(lang(),'intention',esc,session)+(!cloud?.user && readRetreatIntention(session)?renderRetreatIntention(lang(),readRetreatIntention(session),esc):'') : ''
+ });
+};
 const screens = {retreat, today, practices, practice, path, journal, schedule, profile, mentor, account, academy, week};
 
 function refreshBanner() {
@@ -565,11 +596,13 @@ function render() {
    schoolPage({outlet,client:pilotClient,user:cloud.user.id,route:current,t,esc,lang:lang(),current:()=>sequence===renderSequence && !!cloud?.state && !cloud.recovery});
   } else outlet.innerHTML = '<a class="button" href="#account">'+t('cloudLogin')+'</a>';
  }
- bindRetreatPreparation(screen,lang());
- bindRetreatGuided(screen,lang(),esc);
- bindRetreatLetter(screen,lang());
+ const event=selectedRetreat();
+ const retreatLocal=retreatStorage(localStorage,event);
+ bindRetreatPreparation(screen,lang(),retreatLocal);
+ bindRetreatGuided(screen,lang(),esc,retreatStorage(sessionStorage,event));
+ bindRetreatLetter(screen,lang(),retreatLocal);
  bindRetreatOpening(screen);
- bindRetreatOfficial(screen,lang());
+ bindRetreatOfficial(screen,lang(),event);
  const retreatOutlet = document.getElementById('retreat-mentor-outlet');
  if (retreatOutlet) {
   const user = cloud?.user;
@@ -578,7 +611,7 @@ function render() {
     current:()=>sequence===renderSequence && cloud?.user?.id===user.id && !cloud.recovery};
    const pages={events:options=>retreatEventDetailsPage({...options,mentor:true}),
     participants:retreatMentorAdmissions,programme:mentorProgrammeEditor,forms:retreatFormsPage,
-    tasks:retreatMentorTasks,messages:retreatConnectPage};
+    tasks:retreatMentorTasks,messages:retreatConnectPage,analytics:retreatAnalyticsPage};
    retreatControlPage({outlet:retreatOutlet,...context,section:retreatControlSection(current.id),
     mount:(page,outlet)=>pages[page]({outlet,...context})});
   } else retreatOutlet.innerHTML='<a class="button" href="#account">'+t('cloudLogin')+'</a>';
@@ -586,7 +619,7 @@ function render() {
  const detailsOutlet = document.getElementById('retreat-event-details-outlet');
  if (detailsOutlet && cloud?.user && !cloud.user.is_anonymous && pilotClient) {
   const user=cloud.user;
-  retreatEventDetailsPage({outlet:detailsOutlet,client:pilotClient,user,lang:lang(),esc,
+  retreatEventDetailsPage({outlet:detailsOutlet,client:pilotClient,user,lang:lang(),esc,eventId:event?.id ?? null,
    current:()=>sequence===renderSequence && cloud?.user?.id===user.id && !cloud.recovery});
  }
  const programmeOutlet = document.getElementById('retreat-programme-outlet');
@@ -883,6 +916,28 @@ window.addEventListener('appinstalled',()=>{
 });
 
 render();
+let refreshingRetreat=false;
+let displayedPhase;
+async function refreshRetreatCalendar() {
+ if (refreshingRetreat || document.hidden) return;
+ refreshingRetreat=true;
+ try {
+  const events=await loadRetreatCalendar();
+  if (route().name==='retreat' && screen.querySelector('textarea:focus')) return;
+  const changed=JSON.stringify(events)!==JSON.stringify(retreatCalendar);
+  retreatCalendar=events;
+  const selected=selectedRetreat();
+  const phase=selected && calendarPhase(selected);
+  if (route().name==='retreat' && (changed || phase!==displayedPhase)) render();
+  displayedPhase=phase;
+ } finally {
+  refreshingRetreat=false;
+ }
+}
+void refreshRetreatCalendar();
+window.addEventListener('focus',refreshRetreatCalendar);
+window.addEventListener('online',refreshRetreatCalendar);
+window.setInterval(refreshRetreatCalendar,60_000);
 focusWeekDay(route());
 if (cloudConfig) {
  import('./supabase-sdk.mjs').then(({createClient})=>{

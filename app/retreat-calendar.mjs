@@ -1,0 +1,63 @@
+const project='https://lpsudmemxqkywkpixgae.supabase.co';
+const publicKey='sb_publishable_TF8t3aEV8EJWoVVCyKKrFA_tLo_-0e0';
+export const novemberRetreat='a78f1796-bdd1-41a4-8bcd-a763ced58de1';
+const cacheKey='restart.retreat.public-calendar.v1';
+const uuid=/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
+const valid=obj=>Array.isArray(obj) && obj.every(row=>uuid.test(row.id) && typeof row.title==='string' &&
+ ['arrives_at','starts_at','ends_at'].every(key=>Number.isFinite(Date.parse(row[key]))));
+
+export async function loadRetreatCalendar() {
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),6000);
+ try {
+  const response=await fetch(project+'/rest/v1/rpc/restart_retreat_calendar_public',{
+   headers:{apikey:publicKey},cache:'no-store',signal:controller.signal
+  });
+  if (!response.ok) throw Error('Calendar unavailable');
+  const events=await response.json();
+  if (!valid(events)) throw Error('Invalid calendar');
+  try { localStorage.setItem(cacheKey,JSON.stringify(events)); } catch {}
+  return events;
+ } catch {
+  try {
+   const saved=JSON.parse(localStorage.getItem(cacheKey));
+   if (valid(saved)) return saved;
+  } catch {}
+  return [];
+ } finally {
+  clearTimeout(timeout);
+ }
+}
+
+export function calendarPhase(event,now=new Date()) {
+ if (+now>=Date.parse(event.ends_at)) return 'ended';
+ if (+now>=Date.parse(event.starts_at)) return 'inProgress';
+ return event.registration_open?'registration':'preparation';
+}
+
+export function currentRetreat(events,now=new Date()) {
+ const next=[...events].sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at));
+ return next.find(event=>calendarPhase(event,now)!=='ended') ?? next.at(-1);
+}
+
+export function retreatStorage(storage,event) {
+ if (event?.id===novemberRetreat) return storage;
+ const prefix='restart.retreat.event.'+(event?.id ?? 'unselected')+'.';
+ return {
+  getItem:key=>storage.getItem(prefix+key),
+  setItem:(key,value)=>storage.setItem(prefix+key,value),
+  removeItem:key=>storage.removeItem(prefix+key)
+ };
+}
+
+export const retreatDateFormat=(lang,withTime=true)=>new Intl.DateTimeFormat(lang,{
+ dateStyle:'long',...(withTime?{timeStyle:'short'}:{}),timeZone:'Asia/Baku'
+});
+
+export function bakuDateInput(value) {
+ if (!value) return '';
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{
+  timeZone:'Asia/Baku',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+ }).formatToParts(new Date(value)).map(({type,value})=>[type,value]));
+ return parts.year+'-'+parts.month+'-'+parts.day+'T'+parts.hour+':'+parts.minute;
+}

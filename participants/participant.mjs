@@ -1,3 +1,5 @@
+import {renderRetreatPreparation,bindRetreatPreparation} from '../app/retreat-preparation.mjs';
+import {loadRetreatCalendar,currentRetreat,calendarPhase,retreatDateFormat,retreatStorage} from '../app/retreat-calendar.mjs';
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm';
 
 const client=createClient('https://lpsudmemxqkywkpixgae.supabase.co',"sb_publishable_TF8t3aEV8EJWoVVCyKKrFA_tLo_-0e0",{
@@ -7,11 +9,21 @@ const {auth}=client;
 const callback=new URL('./',location.href).href;
 const confirmationHelp='Подтвердите email по ссылке из последнего письма RESTART, затем войдите с паролем, который создали. Если письма нет, проверьте «Спам» или отправьте письмо ещё раз.';
 const el=id=>document.getElementById(id);
+const escape=value=>String(value ?? '').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const notice=message=>{
  const status=el('status');
  status.textContent=message;
  if(message) status.focus();
 };
+const dateFormatter=retreatDateFormat('ru');
+const calendarPromise=loadRetreatCalendar();
+void calendarPromise.then(events=>{
+ const event=currentRetreat(events);
+ el('event-times').textContent=event?
+  ['Прибытие '+dateFormatter.format(new Date(event.arrives_at)), 'Открытие '+dateFormatter.format(new Date(event.starts_at)),
+   'Выезд '+dateFormatter.format(new Date(event.ends_at)), 'время Баку', ...(event.preliminary?['время предварительное']:[])].join(' · '):
+  'Даты появятся после публикации организатором.';
+});
 let recovery=false;
 const recoveryKey='restart.participant.recovery.user';
 const invitationKey='restart.participant.pending-invitation.v1';
@@ -92,38 +104,107 @@ async function refreshAccess(revision){
     :'Откройте личную ссылку-приглашение в этом браузере. Доступ к программе откроется автоматически после входа.';
    return;
   }
-  const [programme,details]=await Promise.all([
+  const [programme,details,tasks]=await Promise.all([
    client.from('restart_retreat_programme_items')
-    .select('title,description,starts_at').in('cohort_id',cohorts).eq('published',true).order('starts_at').limit(100),
-   client.from('restart_retreat_event_details').select('location').in('cohort_id',cohorts).eq('published',true)
+    .select('cohort_id,title,description,starts_at').in('cohort_id',cohorts).eq('published',true).order('starts_at').limit(100),
+   client.from('restart_retreat_event_details').select('cohort_id,location').in('cohort_id',cohorts).eq('published',true),
+   client.from('restart_retreat_assignments').select('cohort_id,title,instructions,due_at').in('cohort_id',cohorts).order('due_at')
   ]);
   if(revision!==accessRevision) return;
   if(programme.error) throw programme.error;
-  target.textContent=programme.data.length?'Ваша программа ретрита':'Доступ подтверждён. Закрытое расписание пока не опубликовано.';
-  const map=details.data?.find(row=>/^https:\/\/maps\.app\.goo\.gl\/[A-Za-z0-9]+(?:\?g_st=ac)?$/.test(row.location))?.location;
-  if(map){
-   const directions=document.createElement('a');
-   directions.href=map;
-   directions.target='_blank';
-   directions.rel='noopener noreferrer';
-   directions.textContent='Построить маршрут';
-   target.append(directions);
-  }
-  const preparation=document.createElement('a');
-  preparation.href='../app/#retreat/preparation';
-  preparation.textContent='Открыть подготовку в приложении';
-  target.append(preparation);
-  if(!programme.data.length) return;
+  const events=await calendarPromise;
+  if(revision!==accessRevision) return;
+  target.textContent='';
   const formatter=new Intl.DateTimeFormat('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baku'});
-  const list=document.createElement('ol');
-  list.className='approved-timeline';
-  for(const item of programme.data){
-   const row=document.createElement('li');
-   row.textContent=formatter.format(new Date(item.starts_at))+' · '+item.title;
-   if(item.description){const text=document.createElement('p');text.textContent=item.description;row.append(text);}
-   list.append(row);
+  const order=[...events.map(event=>event.id).filter(id=>cohorts.includes(id)), ...cohorts.filter(id=>!events.some(event=>event.id===id))];
+  for(const id of order){
+   const event=events.find(row=>row.id===id);
+   const group=document.createElement('section');
+   const heading=document.createElement('h3');
+   heading.textContent=event?formatter.format(new Date(event.starts_at))+' · '+event.title:'Программа ретрита';
+   group.append(heading);
+   if(event && calendarPhase(event)==='ended'){
+    const archive=document.createElement('p');
+    archive.textContent='История ретритов';
+    group.append(archive);
+   }
+   const map=details.data?.find(row=>row.cohort_id===id && /^https:\/\/maps\.app\.goo\.gl\/[A-Za-z0-9]+(?:\?g_st=ac)?$/.test(row.location))?.location;
+   if(map){
+    const directions=document.createElement('a');
+    directions.href=map;
+    directions.target='_blank';
+    directions.rel='noopener noreferrer';
+    directions.textContent='Построить маршрут';
+    group.append(directions);
+   }
+   if(event){
+    const preparation=document.createElement('a');
+    preparation.href='../app/?retreat='+id+'#retreat/preparation';
+    preparation.textContent='Открыть подготовку в приложении';
+    group.append(preparation);
+   }
+   const organisation=document.createElement('details');
+   const checklistTitle=document.createElement('summary');
+   checklistTitle.textContent='Организационный чек-лист';
+   organisation.append(checklistTitle);
+   const checklistBody=document.createElement('div');
+   organisation.append(checklistBody);
+   organisation.addEventListener('toggle',async()=>{
+    if(!organisation.open || checklistBody.hasChildNodes()) return;
+    const checklist=await client.rpc('restart_read_retreat_checklist',{p_id:id});
+    if(revision!==accessRevision || !organisation.isConnected) return;
+    if(checklist.error){
+     checklistBody.textContent='Не удалось загрузить чек-лист. Закройте и снова откройте раздел.';
+     organisation.addEventListener('toggle',()=>{if(!organisation.open) checklistBody.textContent='';},{once:true});
+     return;
+    }
+    if(!checklist.data) return;
+    const storage=retreatStorage(localStorage,{id:id+'.'+user});
+    checklistBody.innerHTML=renderRetreatPreparation('ru',escape,storage,false,checklist.data);
+    bindRetreatPreparation(checklistBody,'ru',storage);
+   });
+   group.append(organisation);
+   const assigned=tasks.data?.filter(task=>task.cohort_id===id) ?? [];
+   if(assigned.length){
+    const taskHeading=document.createElement('h4');
+    taskHeading.textContent='Задания';
+    const taskList=document.createElement('ul');
+    for(const task of assigned){
+     const item=document.createElement('li');
+     item.textContent=task.title+(task.due_at?' · '+formatter.format(new Date(task.due_at)):'');
+     if(task.instructions){
+      const description=document.createElement('p');
+      description.textContent=task.instructions;
+      item.append(description);
+     }
+     taskList.append(item);
+    }
+    group.append(taskHeading,taskList);
+   }
+   const items=programme.data.filter(item=>item.cohort_id===id);
+   if(items.length){
+    const list=document.createElement('ol');
+    list.className='approved-timeline';
+    for(const item of items){
+     const row=document.createElement('li');
+     row.textContent=formatter.format(new Date(item.starts_at))+' · '+item.title;
+     if(item.description){const description=document.createElement('p');description.textContent=item.description;row.append(description);}
+     list.append(row);
+    }
+    group.append(list);
+   }else{
+    const empty=document.createElement('p');
+    empty.textContent='Доступ подтверждён. Расписание пока не опубликовано.';
+    group.append(empty);
+   }
+   target.append(group);
   }
-  target.append(list);
+  const upcoming=currentRetreat(events);
+  if(upcoming && !cohorts.includes(upcoming.id) && calendarPhase(upcoming)!=='ended'){
+   const hint=document.createElement('p');
+   hint.textContent='Для доступа к предстоящему ретриту откройте личную ссылку-приглашение. Ваш аккаунт RESTART уже готов.';
+   target.prepend(hint);
+  }
  }catch{
   if(revision===accessRevision) target.textContent='Не удалось проверить доступ. Нажмите «Обновить статус и программу», чтобы повторить.';
  }finally{

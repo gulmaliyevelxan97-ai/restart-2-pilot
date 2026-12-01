@@ -116,15 +116,15 @@ export function renderRetreatGuided(lang,kind,esc,storage=globalThis.sessionStor
   '<p role="status" data-guided-status></p></section>';
 }
 
-export function bindRetreatGuided(outlet,lang,esc) {
+export function bindRetreatGuided(outlet,lang,esc,storage=globalThis.sessionStorage) {
  const panel=outlet.querySelector('[data-retreat-guided]');
  if (!panel) return;
  const kind=panel.dataset.retreatGuided;
- const initial=readGuided(kind,globalThis.sessionStorage);
+ const initial=readGuided(kind,storage);
  const field=panel.querySelector('textarea');
  const save=state=>{
   try {
-   globalThis.sessionStorage.setItem(key+'.'+kind,JSON.stringify(state));
+   storage.setItem(key+'.'+kind,JSON.stringify(state));
    return true;
   } catch {
    panel.querySelector('[data-guided-status]').textContent=guidedLabels.failed[Math.max(0,languages.indexOf(lang))];
@@ -144,8 +144,8 @@ export function bindRetreatGuided(outlet,lang,esc) {
    const next=action==='edit'?0:initial.step+(action==='back'?-1:1);
    if (!save({...initial,step:next})) return;
   }
-  panel.outerHTML=renderRetreatGuided(lang,kind,esc);
-  bindRetreatGuided(outlet,lang,esc);
+  panel.outerHTML=renderRetreatGuided(lang,kind,esc,storage);
+  bindRetreatGuided(outlet,lang,esc,storage);
   outlet.querySelector('[data-retreat-guided] textarea, [data-retreat-guided] button')?.focus();
  };
 }
