@@ -1,26 +1,44 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; connect-src https://lpsudmemxqkywkpixgae.supabase.co; form-action 'none'; base-uri 'none'">
-<title>RESTART RETREAT · Вход участника</title><link rel="stylesheet" href="participant.css"><script type="module" src="participant.mjs"></script></head>
-<body><main><header><p>RESTART RETREAT</p><h1>WHITE &amp; BLACK EXPERIENCE</h1><p id="event-times" aria-live="polite">Уточняем даты ретрита…</p></header>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src https://lpsudmemxqkywkpixgae.supabase.co; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#071510"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="../assets/pwa/restart-apple.png"><title>RESTART RETREAT · Вход участника</title><link rel="stylesheet" href="participant.css"><script type="module" src="participant.mjs"></script></head>
+<body><main><header id="home"><p>RESTART RETREAT</p><h1>WHITE &amp; BLACK EXPERIENCE</h1><p id="event-times" aria-live="polite">Уточняем даты ретрита…</p><label class="language-picker"><span data-language-copy="Язык">Язык</span><select id="participant-language"><option value="ru">Русский</option><option value="az">Azərbaycan dili</option><option value="en">English</option></select></label></header>
 <p id="invitation-note" hidden>Приглашение сохранено. Создайте аккаунт и подтвердите почту или войдите в свой существующий аккаунт. Доступ откроется автоматически.</p>
 <p role="status" id="status" tabindex="-1">Загружаем форму входа…</p>
-<section id="gate"><h2>Регистрация пока закрыта</h2><p>Здесь можно войти в уже созданный аккаунт или восстановить пароль.</p></section>
-<form id="register" hidden><h2>Создать аккаунт RESTART</h2>
-<label>Имя<input name="firstName" autocomplete="given-name" maxlength="79" required></label>
-<label>Фамилия<input name="lastName" autocomplete="family-name" maxlength="80" required></label>
+<section id="gate"><h2 data-language-copy="Регистрация по приглашению">Регистрация по приглашению</h2><p data-language-copy="Для нового аккаунта откройте личную ссылку организатора. Если аккаунт уже есть, войдите ниже.">Для нового аккаунта откройте личную ссылку организатора. Если аккаунт уже есть, войдите ниже.</p></section>
+<button type="button" id="google" hidden data-language-copy="Войти через Google">Войти через Google</button>
+<form id="register" hidden><h2 data-language-copy="Создать аккаунт RESTART">Создать аккаунт RESTART</h2>
+<label><span data-language-copy="Имя">Имя</span><input name="firstName" autocomplete="given-name" maxlength="79" required></label>
+<label><span data-language-copy="Фамилия">Фамилия</span><input name="lastName" autocomplete="family-name" maxlength="80" required></label>
 <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
-<label>Пароль<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
-<label>Повторите пароль<input name="confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+<label><span data-language-copy="Пароль">Пароль</span><input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+<label><span data-language-copy="Повторите пароль">Повторите пароль</span><input name="confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></label>
 <label><input name="consent" type="checkbox" value="yes" required> Согласен использовать имя и email для создания аккаунта RESTART и связи по моей заявке.</label>
-<button>Зарегистрироваться</button></form>
-<form id="login" hidden><h2>Вход в RESTART</h2><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required></label><button>Войти</button><button type="button" id="resend-confirmation" hidden>Отправить письмо подтверждения ещё раз</button></form>
-<form id="recover" hidden><h2>Восстановить пароль</h2><label>Email<input name="email" type="email" autocomplete="email" required></label><button>Отправить письмо</button></form>
-<form id="recovery-code" hidden><h2>Ввести код из письма</h2>
+<button data-language-copy="Зарегистрироваться">Зарегистрироваться</button></form>
+<form id="login" hidden><h2 data-language-copy="Вход в RESTART">Вход в RESTART</h2><label>Email<input name="email" type="email" autocomplete="username" required></label><label><span data-language-copy="Пароль">Пароль</span><input name="password" type="password" autocomplete="current-password" required></label><button data-language-copy="Войти">Войти</button><button type="button" id="resend-confirmation" hidden>Отправить письмо подтверждения ещё раз</button></form>
+<form id="recover" hidden><h2 data-language-copy="Восстановить пароль">Восстановить пароль</h2><label>Email<input name="email" type="email" autocomplete="email" required></label><button data-language-copy="Отправить письмо">Отправить письмо</button></form>
+<form id="recovery-code" hidden><h2 data-language-copy="Ввести код из письма">Ввести код из письма</h2>
 <label>Email<input name="email" type="email" autocomplete="email" required></label>
-<label>Одноразовый код<input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required></label>
-<button>Проверить код</button></form>
-<form id="password" hidden><h2>Новый пароль</h2><label>Пароль<input name="password" type="password" autocomplete="new-password" minlength="12" required></label><label>Повторите пароль<input name="confirmation" type="password" autocomplete="new-password" minlength="12" required></label><button>Сохранить и войти заново</button></form>
-<section id="account" hidden><h2>Вы вошли в RESTART</h2><div id="retreat-access" aria-live="polite"></div>
-<div class="account-actions"><button id="refresh-access" type="button">Обновить статус и программу</button><button id="logout" type="button">Выйти</button></div></section>
-<a href="../app/#retreat">Открыть RESTART RETREAT</a><footer class="release-footer">RESTART RETREAT · 2026.12.01.1 · <time datetime="2026-12-01">01.12.2026</time></footer></main></body></html>
+<label><span data-language-copy="Одноразовый код">Одноразовый код</span><input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required></label>
+<button data-language-copy="Проверить код">Проверить код</button></form>
+<form id="password" hidden><h2 data-language-copy="Новый пароль">Новый пароль</h2><label><span data-language-copy="Пароль">Пароль</span><input name="password" type="password" autocomplete="new-password" minlength="12" required></label><label><span data-language-copy="Повторите пароль">Повторите пароль</span><input name="confirmation" type="password" autocomplete="new-password" minlength="12" required></label><button data-language-copy="Сохранить и войти заново">Сохранить и войти заново</button></form>
+<section id="account" hidden><h2 id="participant-greeting">RESTART RETREAT</h2><p id="participant-phase"></p>
+<div id="programme"><h3 data-language-copy="Программа">Программа</h3><div id="retreat-access" aria-live="polite"></div></div>
+<div id="journey"><h3 data-language-copy="Мой путь">Мой путь</h3><div class="participant-links">
+<a href="../app/#retreat/preparation" data-language-copy="Подготовка к ретриту">Подготовка к ретриту</a>
+<a href="../app/#practices" data-language-copy="Открыть практики">Открыть практики</a>
+</div></div>
+<section id="notifications"><h3 data-language-copy="Уведомления">Уведомления</h3><div id="notices" aria-live="polite"></div>
+<form id="push-preferences"><p id="push-status" role="status"></p>
+<fieldset><legend data-language-copy="Уведомления">Уведомления</legend>
+<label><input type="checkbox" name="category" value="message" checked> <span data-language-copy="Сообщения наставника">Сообщения наставника</span></label>
+<label><input type="checkbox" name="category" value="programme" checked> <span data-language-copy="Изменения программы">Изменения программы</span></label>
+<label><input type="checkbox" name="category" value="practice" checked> <span data-language-copy="Практики">Практики</span></label>
+<label><input type="checkbox" name="category" value="task" checked> <span data-language-copy="Задания">Задания</span></label>
+<label><input type="checkbox" name="category" value="retreat" checked> <span data-language-copy="События">События</span></label>
+</fieldset><button id="turn-push-on" disabled data-language-copy="Подключить или сохранить настройки">Подключить или сохранить настройки</button>
+<button id="turn-push-off" type="button" disabled data-language-copy="Отключить на этом устройстве">Отключить на этом устройстве</button></form></section>
+<div id="profile"><h3 data-language-copy="Профиль">Профиль</h3></div>
+<div class="account-actions"><button id="refresh-access" type="button">Обновить статус и программу</button><button id="logout" type="button" data-language-copy="Выйти">Выйти</button></div></section>
+<nav id="participant-nav" aria-label="RESTART" hidden><a href="#home" data-language-copy="Главная">Главная</a><a href="#programme" data-language-copy="Программа">Программа</a><a href="#journey" data-language-copy="Мой путь">Мой путь</a><a href="#profile" data-language-copy="Профиль">Профиль</a><a href="#notifications" title="Уведомления" aria-label="Уведомления">🔔</a></nav>
+<a href="../app/#retreat" data-language-copy="Открыть RESTART RETREAT">Открыть RESTART RETREAT</a><footer class="release-footer">RESTART RETREAT · 2026.12.01.3 · <time datetime="2026-12-01">01.12.2026</time></footer></main></body></html>

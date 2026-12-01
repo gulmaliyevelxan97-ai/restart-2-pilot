@@ -43,10 +43,12 @@ async function result(query) {
  return data;
 }
 
-export async function readRetreatConnectMemberships(client,user) {
+export async function readRetreatConnectMemberships(client,user,participantCohort) {
  if (!user?.id || user.is_anonymous) return [];
- return result(client.from('restart_retreat_members')
-  .select('cohort_id,role,restart_retreat_cohorts(title)').eq('user_id',user.id).order('cohort_id'));
+ let query=client.from('restart_retreat_members')
+  .select('cohort_id,role,restart_retreat_cohorts(title)').eq('user_id',user.id);
+ if(participantCohort) query=query.eq('role','participant').eq('cohort_id',participantCohort);
+ return result(query.order('cohort_id'));
 }
 
 export async function readRetreatUnreadTotal(client,user) {
@@ -94,7 +96,7 @@ export function retreatConnectSendArgs(group,message,user,body,clientId,contact=
  return {p_cohort_id:group.cohort_id,p_recipient_id:recipient,p_body:body,p_client_id:clientId};
 }
 
-export async function retreatConnectPage({outlet,client,user,lang,current,esc}) {
+export async function retreatConnectPage({outlet,client,user,lang,current,esc,participantCohort}) {
  const locale=Math.max(0,languages.indexOf(lang));
  const t=key=>copy[key][locale];
  const date=new Intl.DateTimeFormat(languages[locale],{dateStyle:'medium',timeStyle:'short',timeZone:schoolTimeZone});
@@ -169,7 +171,7 @@ export async function retreatConnectPage({outlet,client,user,lang,current,esc}) 
   if (!current()) return;
   outlet.textContent=t('loading');
   try {
-   groups=await readRetreatConnectMemberships(client,user);
+   groups=await readRetreatConnectMemberships(client,user,participantCohort);
    if (!current()) return;
    const previous=group?.cohort_id;
    group=groups.find(item=>item.cohort_id===previous) ?? groups[0];

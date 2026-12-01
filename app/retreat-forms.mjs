@@ -68,10 +68,12 @@ export function retreatFormAnswers(questions,values) {
  return answers;
 }
 
-export async function readRetreatForms(client,user) {
+export async function readRetreatForms(client,user,participantCohort) {
  if (!user?.id || user.is_anonymous) return null;
- const memberships=await result(client.from('restart_retreat_members').select('cohort_id,role,restart_retreat_cohorts(title)')
-  .eq('user_id',user.id).in('role',['mentor','participant']));
+ let membershipsQuery=client.from('restart_retreat_members').select('cohort_id,role,restart_retreat_cohorts(title)').eq('user_id',user.id);
+ membershipsQuery=participantCohort?membershipsQuery.eq('role','participant').eq('cohort_id',participantCohort):
+  membershipsQuery.in('role',['mentor','participant']);
+ const memberships=await result(membershipsQuery);
  if (!memberships.length) return null;
  const mentors=memberships.filter(row=>row.role==='mentor').map(row=>row.cohort_id);
  const participants=memberships.filter(row=>row.role==='participant').map(row=>row.cohort_id);
@@ -86,7 +88,7 @@ export async function readRetreatForms(client,user) {
  return {memberships,forms,own,shared};
 }
 
-export async function retreatFormsPage({outlet,client,user,lang,esc,current,confirmAction=message=>globalThis.confirm(message)}) {
+export async function retreatFormsPage({outlet,client,user,lang,esc,current,participantCohort,confirmAction=message=>globalThis.confirm(message)}) {
  const t=key=>labels[key][Math.max(0,languages.indexOf(lang))];
  const refresh='<button type="button" data-retreat-form-refresh>'+t('refresh')+'</button>';
  let snapshot;
@@ -137,7 +139,7 @@ export async function retreatFormsPage({outlet,client,user,lang,esc,current,conf
   if (!current()) return;
   outlet.textContent=t('loading');
   try {
-   snapshot=await readRetreatForms(client,user);
+   snapshot=await readRetreatForms(client,user,participantCohort);
    if (!current()) return;
    if (!snapshot) {outlet.textContent='';return;}
    outlet.innerHTML='<h2>'+t('title')+'</h2>'+
