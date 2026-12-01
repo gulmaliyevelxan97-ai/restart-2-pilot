@@ -1,0 +1,10 @@
+{
+  "name": "restart-retreat-server-tests",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.15"
+  }
+}
