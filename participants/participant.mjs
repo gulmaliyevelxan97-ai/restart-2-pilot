@@ -1,5 +1,5 @@
 import {addPrivateNotes} from './private-notes.mjs';
-import {notifications} from './notifications.mjs';
+import {notifications} from './notifications.mjs?v=2026.12.01.4';
 import {participantLanguage,localize,translateParticipant} from './locale.mjs';
 import {renderRetreatPreparation,bindRetreatPreparation} from '../app/retreat-preparation.mjs';
 import {loadRetreatCalendar,currentRetreat,calendarPhase,retreatDateFormat,retreatStorage} from '../app/retreat-calendar.mjs';
@@ -106,7 +106,10 @@ function show(mode){
  const revision=++accessRevision;
  el('retreat-access').textContent='';
  el('retreat-access').removeAttribute('aria-busy');
- if(mode==='account') void refreshAccess(revision);
+ if(mode==='account'){
+  if(location.hash==='#notifications') el('notifications').scrollIntoView({block:'start'});
+  void refreshAccess(revision);
+ }
 }
 
 async function refreshAccess(revision){

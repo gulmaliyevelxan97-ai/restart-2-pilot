@@ -1,5 +1,6 @@
 const words={
  az:{
+  'Диагностика Web Push':'Web Push diaqnostikası',
   'Войти через Google':'Google ilə daxil ol','Язык':'Dil','Регистрация по приглашению':'Dəvətlə qeydiyyat',
   'Для нового аккаунта откройте личную ссылку организатора. Если аккаунт уже есть, войдите ниже.':'Yeni hesab üçün təşkilatçının şəxsi dəvət linkini açın. Hesabınız varsa, aşağıdan daxil olun.',
   'Создать аккаунт RESTART':'RESTART hesabı yarat','Имя':'Ad','Фамилия':'Soyad','Пароль':'Şifrə','Повторите пароль':'Şifrəni təkrar yazın',
@@ -17,6 +18,7 @@ const words={
   'Email или пароль не совпадают. Проверьте, что используете данные регистрации. Если забыли пароль, нажмите «Восстановить пароль» и введите код из письма.':'E-poçt ünvanı və ya şifrə yanlışdır. Şifrəni unutmusunuzsa, «Şifrəni bərpa et» düyməsini basıb məktubdakı kodu daxil edin.'
  },
  en:{
+  'Диагностика Web Push':'Web Push diagnostics',
   'Войти через Google':'Continue with Google','Язык':'Language','Регистрация по приглашению':'Invitation-only registration',
   'Для нового аккаунта откройте личную ссылку организатора. Если аккаунт уже есть, войдите ниже.':'Open your personal invitation to create an account. If you already have an account, sign in below.',
   'Создать аккаунт RESTART':'Create your RESTART account','Имя':'First name','Фамилия':'Last name','Пароль':'Password','Повторите пароль':'Repeat password',

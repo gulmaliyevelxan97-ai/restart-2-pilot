@@ -17,3 +17,6 @@ legend,summary{color:#eecb86}
 textarea{box-sizing:border-box;max-width:100%;width:100%;font:inherit;color:inherit;background:#142820;border-radius:.5rem;border:1px solid #ab9568;padding:.65rem}
 .approved-timeline .active-session{color:#f4d297;font-weight:700}
 .approved-timeline .next-session{border-block-start:1px solid #b39760}
+
+.push-diagnostics summary{cursor:pointer;margin-block:.6rem}
+#push-diagnostics{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem}
