@@ -1,5 +1,90 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RESTART · Закрытый просмотр</title><link rel="stylesheet" href="./app/style.css">
-<main class="app"><header class="top"><span class="brand">RESTART</span></header>
-<section class="panel"><h1>Закрытый просмотр</h1><p>В этой сборке можно проверить интерфейс, каталог и локальный дневник. Облачный вход будет доступен после подключения изолированного Supabase.</p><a class="cta" href="./app/">Открыть приложение</a></section></main></html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="RESTART RETREAT — йога, медитация и дыхательные практики. Ближайший ретрит 5–6 декабря 2026 года.">
+  <meta name="theme-color" content="#091b16">
+  <title>RESTART RETREAT</title>
+  <link rel="icon" href="./assets/pwa/restart-192.png">
+  <link rel="stylesheet" href="./retreat.css">
+  <script type="module" src="./retreat.mjs"></script>
+</head>
+<body>
+  <header class="top shell">
+    <a class="brand" href="./" translate="no">RESTART <span>RETREAT</span></a>
+    <nav aria-label="Разделы ретрита">
+      <a href="#calendar">Календарь</a>
+      <a class="outline" href="./participants/">Личный кабинет</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero shell" aria-labelledby="hero-title">
+      <picture><img src="./app/retreat-media/pool-meditation-94da0dcf.webp" alt="" fetchpriority="high"></picture>
+      <div class="hero-copy">
+        <p class="eyebrow" translate="no">WHITE &amp; BLACK EXPERIENCE</p>
+        <h1 id="hero-title" translate="no">RESTART<br>RETREAT</h1>
+        <p>Йога, медитация и время для себя.</p>
+        <p id="next-date" class="event-date">5–6 декабря 2026 · время Баку</p>
+        <div id="countdown" class="countdown" aria-live="off" hidden></div>
+        <a class="button" href="#registration">Участие в ретрите</a>
+      </div>
+    </section>
+
+    <section class="shell split" id="practice" aria-labelledby="practice-title">
+      <div>
+        <p class="eyebrow">Философия RESTART</p>
+        <h2 id="practice-title">Сила тела.<br>Внутреннее спокойствие.</h2>
+        <p>Ретрит даёт время замедлиться, прислушаться к телу и вернуться к повседневным делам с более ясным намерением.</p>
+      </div>
+      <ul class="practices">
+        <li><strong>Йога</strong><span>Движение с вниманием к дыханию и ощущениям в теле.</span></li>
+        <li><strong>Медитация</strong><span>Время для тишины, наблюдения и рефлексии.</span></li>
+        <li><strong>Дыхательные практики</strong><span>Спокойная работа с дыханием. Участие во всех практиках добровольное.</span></li>
+      </ul>
+    </section>
+
+    <section class="shell split" id="calendar" aria-labelledby="calendar-title">
+      <div>
+        <p class="eyebrow">Ближайший ретрит</p>
+        <h2 id="calendar-title">Календарь</h2>
+        <p id="next-title" translate="no">WHITE &amp; BLACK EXPERIENCE</p>
+        <p id="schedule">5–6 декабря 2026 · время Баку</p>
+        <p id="schedule-status" class="muted"></p>
+        <a class="text-link" href="./app/#retreat/programme">Программа ретрита</a>
+      </div>
+      <div id="registration" class="panel" aria-labelledby="registration-title">
+        <h2 id="registration-title">Регистрация</h2>
+        <p>Участие по личному приглашению. Если оно уже у вас, откройте ссылку от организатора и используйте указанный в приглашении email.</p>
+        <p id="registration-status" class="muted"></p>
+        <a class="button" href="./participants/">Войти в кабинет</a>
+      </div>
+    </section>
+
+    <section class="shell archive" aria-labelledby="archive-title">
+      <p class="eyebrow">История ретритов</p>
+      <h2 id="archive-title">Прошедшие встречи</h2>
+      <div id="past-events" class="past-events">
+        <article><h3 translate="no">WHITE &amp; BLACK EXPERIENCE</h3><p>28–29 ноября 2026</p></article>
+      </div>
+      <div class="gallery" aria-label="Фотографии виллы из материалов ретрита">
+        <figure><img src="./app/retreat-media/villa.webp" alt="Вилла" loading="lazy" decoding="async"><figcaption>Вилла</figcaption></figure>
+        <figure><img src="./app/retreat-media/villa-pool.webp" alt="Бассейн виллы" loading="lazy" decoding="async"><figcaption>Бассейн</figcaption></figure>
+        <figure><img src="./app/retreat-media/villa-lounge.webp" alt="Гостиная виллы" loading="lazy" decoding="async"><figcaption>Гостиная</figcaption></figure>
+      </div>
+      <a class="text-link" href="./app/#retreat">Раздел ретритов в приложении</a>
+    </section>
+
+    <section class="shell founder" aria-labelledby="founder-title">
+      <p class="eyebrow">Основатель RESTART</p>
+      <h2 id="founder-title">Эльхан Гюльмалыев</h2>
+      <p>Чемпион мира и чемпион Европы по каратэ, преподаватель йоги. В RESTART Эльхан объединяет физическую практику, дисциплину и внимание к внутреннему состоянию.</p>
+      <a class="text-link" href="https://www.instagram.com/elxanaze001/">Instagram Эльхана</a>
+    </section>
+  </main>
+  <footer class="shell footer">
+    <a class="brand" href="./" translate="no">RESTART <span>RETREAT</span></a>
+    <a class="text-link" href="https://gulmaliyevelxan97-ai.github.io/yoga-platform/">Школа RESTART</a>
+  </footer>
+</body>
+</html>
