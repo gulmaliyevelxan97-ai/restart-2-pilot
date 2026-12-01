@@ -50,7 +50,7 @@ function renderCalendar(events) {
     element('schedule-status').textContent = upcoming.preliminary ? 'Время предварительное. Часовой пояс — Баку.' : 'Время Баку.';
     element('registration-status').textContent = upcoming.registration_open
       ? 'Регистрация открыта для приглашённых.'
-      : 'Регистрация на ближайший ретрит пока закрыта.';
+      : 'Используйте email, на который организатор оформил приглашение.';
     showCountdown(upcoming);
   } else {
     element('next-date').textContent = 'Следующая дата уточняется';
@@ -78,5 +78,5 @@ if (events.length) {
 } else {
   renderCalendar([announcedEdition]);
   element('schedule-status').textContent = 'Предварительное расписание по Баку. Уточните время у организатора.';
-  element('registration-status').textContent = 'Актуальный статус регистрации уточняйте у организатора.';
+  element('registration-status').textContent = '';
 }

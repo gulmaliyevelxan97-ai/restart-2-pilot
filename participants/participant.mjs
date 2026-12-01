@@ -1,6 +1,7 @@
 import {addPrivateNotes} from './private-notes.mjs';
 import {notifications} from './notifications.mjs?v=2026.12.01.4';
-import {participantLanguage,localize,translateParticipant} from './locale.mjs';
+import {participantLanguage,localize,translateParticipant} from './locale.mjs?v=2026.12.01.5';
+import {retreatOfficialClock} from '../app/retreat-official.mjs';
 import {renderRetreatPreparation,bindRetreatPreparation} from '../app/retreat-preparation.mjs';
 import {loadRetreatCalendar,currentRetreat,calendarPhase,retreatDateFormat,retreatStorage} from '../app/retreat-calendar.mjs';
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm';
@@ -20,6 +21,7 @@ const push=notifications({client,getLanguage:()=>language});
 el('participant-language').onchange=()=>{
  language=el('participant-language').value;
  translateParticipant(language);
+ renderEventHeader();
  if(!el('account').hidden){
   void auth.updateUser({data:{restart_language:language}});
   void refreshAccess(++accessRevision);
@@ -33,13 +35,44 @@ const notice=message=>{
 };
 
 const calendarPromise=loadRetreatCalendar();
-void calendarPromise.then(events=>{
- const event=currentRetreat(events);
+let featuredRetreat;
+const eventCopy={
+ ru:{arrives:'Прибытие',starts:'Открытие',ends:'Завершение',baku:'время Баку',provisional:'время предварительное',pending:'Даты появятся после публикации организатором.',countdown:'До открытия',units:['дн.','ч.','мин.','с.']},
+ az:{arrives:'Gəliş',starts:'Açılış',ends:'Yekun',baku:'Bakı vaxtı',provisional:'vaxt ilkin olaraq göstərilib',pending:'Tarixlər təşkilatçı dərc etdikdən sonra görünəcək.',countdown:'Açılışa qalıb',units:['gün','saat','dəq.','san.']},
+ en:{arrives:'Arrival',starts:'Opening',ends:'End',baku:'Baku time',provisional:'provisional times',pending:'Dates will appear once published by the organizer.',countdown:'Until opening',units:['d','h','min','s']}
+};
+function updateRetreatCountdown(){
+ if(!featuredRetreat) return;
+ const clock=retreatOfficialClock(new Date(),featuredRetreat);
+ const active=clock.phase==='countdown';
+ const text=eventCopy[language];
+ const countdown=el('participant-countdown');
+ countdown.hidden=!active;
+ if(active){
+  countdown.textContent=text.countdown+' · '+['days','hours','minutes','seconds']
+   .map((unit,index)=>clock[unit]+' '+text.units[index]).join(' ');
+ }
+ el('participant-phase').textContent=localize(active?'Подготовка к ретриту':clock.phase==='ended'?'Ретрит завершён':'Ретрит проходит',language);
+}
+function renderEventHeader(){
+ const event=featuredRetreat;
+ const text=eventCopy[language];
  const dateFormatter=retreatDateFormat(language);
  el('event-times').textContent=event?
-  ['Прибытие '+dateFormatter.format(new Date(event.arrives_at)), 'Открытие '+dateFormatter.format(new Date(event.starts_at)),
-   'Выезд '+dateFormatter.format(new Date(event.ends_at)), 'время Баку', ...(event.preliminary?['время предварительное']:[])].join(' · '):
-  'Даты появятся после публикации организатором.';
+  [[text.arrives,event.arrives_at],[text.starts,event.starts_at],[text.ends,event.ends_at]]
+   .map(([label,value])=>label+' '+dateFormatter.format(new Date(value)))
+   .concat(text.baku,event.preliminary?[text.provisional]:[]).join(' · '):text.pending;
+ updateRetreatCountdown();
+}
+void calendarPromise.then(events=>{
+ featuredRetreat=currentRetreat(events);
+ renderEventHeader();
+ if(featuredRetreat && calendarPhase(featuredRetreat)!=='ended'){
+  const timer=setInterval(()=>{
+   updateRetreatCountdown();
+   if(calendarPhase(featuredRetreat)==='ended') clearInterval(timer);
+  },1000);
+ }
 });
 let recovery=false;
 const recoveryKey='restart.participant.recovery.user';
@@ -83,7 +116,7 @@ el('google').onclick=async()=>{
  button.disabled=true;
  try{
   sessionStorage.setItem(oauthKey,'google');
-  const {error}=await auth.signInWithOAuth({provider:'google',options:{redirectTo:callback}});
+  const {error}=await auth.signInWithOAuth({provider:'google',options:{redirectTo:callback,queryParams:{prompt:'select_account'}}});
   if(error) throw error;
  }catch{
   sessionStorage.removeItem(oauthKey);
@@ -132,16 +165,16 @@ async function refreshAccess(revision){
    if(revision!==accessRevision) return;
    if(error && error.code!=='42501') throw error;
    invitationRejected=Boolean(error);
-   forgetInvitation();
+   if(!error) forgetInvitation();
   }
   const membership=await client.from('restart_retreat_members').select('cohort_id').eq('user_id',user).eq('role','participant');
   if(revision!==accessRevision) return;
   if(membership.error) throw new Error('Access check failed');
   const cohorts=membership.data.map(row=>row.cohort_id);
+  const invitationProblem='Приглашение не принято. Если вы вошли с другим email, выйдите и снова откройте свою личную ссылку. Если адрес совпадает, попросите организатора проверить срок действия ссылки.';
   if(!cohorts.length){
-   target.textContent=invitationRejected
-    ?'Приглашение недействительно, использовано или предназначено для другого email. Откройте свою личную ссылку или обратитесь к организатору.'
-    :'Откройте личную ссылку-приглашение в этом браузере. Доступ к программе откроется автоматически после входа.';
+   target.textContent=localize(invitationRejected?invitationProblem:
+    'Откройте личную ссылку-приглашение в этом браузере. Доступ к программе откроется автоматически после входа.',language);
    return;
   }
   const [programme,details,tasks]=await Promise.all([
@@ -155,6 +188,11 @@ async function refreshAccess(revision){
   const events=await calendarPromise;
   if(revision!==accessRevision) return;
   target.textContent='';
+  if(invitationRejected){
+   const problem=document.createElement('p');
+   problem.textContent=localize(invitationProblem,language);
+   target.append(problem);
+  }
   const formatter=new Intl.DateTimeFormat(language,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baku'});
   const order=[...events.map(event=>event.id).filter(id=>cohorts.includes(id)), ...cohorts.filter(id=>!events.some(event=>event.id===id))];
   for(const id of order){
@@ -200,8 +238,8 @@ async function refreshAccess(revision){
     }
     if(!checklist.data) return;
     const storage=retreatStorage(localStorage,{id:id+'.'+user});
-    checklistBody.innerHTML=renderRetreatPreparation('ru',escape,storage,false,checklist.data);
-    bindRetreatPreparation(checklistBody,'ru',storage);
+    checklistBody.innerHTML=renderRetreatPreparation(language,escape,storage,false,checklist.data);
+    bindRetreatPreparation(checklistBody,language,storage);
    });
    group.append(organisation);
    const forms=document.createElement('details');
@@ -269,19 +307,15 @@ async function refreshAccess(revision){
     group.append(list);
    }else{
     const empty=document.createElement('p');
-    empty.textContent='Доступ подтверждён. Расписание пока не опубликовано.';
+    empty.textContent=localize('Доступ подтверждён. Программа занятий появится после публикации организатором.',language);
     group.append(empty);
    }
    target.append(group);
   }
   const upcoming=currentRetreat(events);
-  if(upcoming){
-   const phase=calendarPhase(upcoming);
-   el('participant-phase').textContent=localize(phase==='ended'?'Ретрит завершён':phase==='inProgress'?'Ретрит проходит':'Подготовка к ретриту',language);
-  }
   if(upcoming && !cohorts.includes(upcoming.id) && calendarPhase(upcoming)!=='ended'){
    const hint=document.createElement('p');
-   hint.textContent='Для доступа к предстоящему ретриту откройте личную ссылку-приглашение. Ваш аккаунт RESTART уже готов.';
+   hint.textContent=localize('Для доступа к предстоящему ретриту откройте личную ссылку-приглашение. Ваш аккаунт RESTART уже готов.',language);
    target.prepend(hint);
   }
  }catch{
@@ -365,7 +399,12 @@ guard('register',async ({firstName,lastName,email,password,confirmation,consent}
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pendingInvitation));
  const inviteHash=Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,'0')).join('');
  const {data,error}=await auth.signUp({email,password,options:{emailRedirectTo:callback,data:{full_name:name,registration_data_consent_version:1,retreat_invite_hash:inviteHash}}});
- if(error){notice(error.status===429?'Слишком много запросов. Подождите и проверьте последнее письмо.':'Регистрация не завершилась. Проверьте данные или обратитесь к организатору.');return;}
+ if(error){
+  el('login').elements.email.value=email;
+  notice(error.status===429?'Слишком много запросов. Подождите и проверьте последнее письмо.':
+   'Не удалось создать аккаунт. Если вы уже регистрировались, войдите или восстановите пароль. Для нового аккаунта проверьте email из приглашения.');
+  return;
+ }
  el('register').reset();
  if(data.session){await auth.signOut({scope:'local'});show('login');notice('Регистрация временно недоступна. Обратитесь к организатору.');return;}
  el('login').elements.email.value=email;
