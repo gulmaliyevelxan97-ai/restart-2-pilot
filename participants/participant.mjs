@@ -34,6 +34,12 @@ const notice=message=>{
  if(message) status.focus();
 };
 
+// The public announcement is informational, never a cohort or an invitation.
+const announcedEdition = {
+ title:'RESTART RETREAT — WHITE EXPERIENCE', arrives_at:'2026-12-12T14:00:00+04:00',
+ starts_at:'2026-12-12T16:00:00+04:00', ends_at:'2026-12-13T12:00:00+04:00', preliminary:false
+};
+const announcementOnly={ru:'Личные приглашения на этот ретрит организатор отправит отдельно.',az:'Bu görüş üçün şəxsi dəvətləri təşkilatçı ayrıca göndərəcək.',en:'The organizer will send personal invitations for this retreat separately.'};
 const calendarPromise=loadRetreatCalendar();
 let featuredRetreat;
 const eventCopy={
@@ -58,6 +64,10 @@ function renderEventHeader(){
  const event=featuredRetreat;
  const text=eventCopy[language];
  const dateFormatter=retreatDateFormat(language);
+ el('participant-edition').textContent=event?.title.replace(/^RESTART RETREAT\s*[—–-]\s*/i,'') || 'RESTART RETREAT';
+ const access=el('event-access-status');
+ access.hidden=event!==announcedEdition;
+ access.textContent=access.hidden?'':announcementOnly[language];
  el('event-times').textContent=event?
   [[text.arrives,event.arrives_at],[text.starts,event.starts_at],[text.ends,event.ends_at]]
    .map(([label,value])=>label+' '+dateFormatter.format(new Date(value)))
@@ -65,7 +75,9 @@ function renderEventHeader(){
  updateRetreatCountdown();
 }
 void calendarPromise.then(events=>{
- featuredRetreat=currentRetreat(events);
+ const scheduled=currentRetreat(events);
+ featuredRetreat=scheduled && calendarPhase(scheduled)!=='ended'?scheduled:
+  calendarPhase(announcedEdition)!=='ended'?announcedEdition:scheduled;
  renderEventHeader();
  if(featuredRetreat && calendarPhase(featuredRetreat)!=='ended'){
   const timer=setInterval(()=>{
