@@ -1,13 +1,13 @@
 import {calendarPhase, loadRetreatCalendar, retreatDateFormat} from './app/retreat-calendar.mjs';
 import {bindRetreatOfficial, renderRetreatHeroClock} from './app/retreat-official.mjs';
 
-// The announced December edition remains visible on the first visit if the calendar is unavailable.
+// Confirmed public details until the founder publishes the matching account event.
 const announcedEdition = {
-  title: 'RESTART RETREAT — WHITE & BLACK EXPERIENCE',
-  arrives_at: '2026-12-05T15:00:00+04:00',
-  starts_at: '2026-12-05T16:00:00+04:00',
-  ends_at: '2026-12-06T14:00:00+04:00',
-  preliminary: true
+  title: 'RESTART RETREAT — WHITE EXPERIENCE',
+  arrives_at: '2026-12-12T14:00:00+04:00',
+  starts_at: '2026-12-12T16:00:00+04:00',
+  ends_at: '2026-12-13T12:00:00+04:00',
+  preliminary: false
 };
 
 const date = retreatDateFormat('ru', false);
@@ -38,7 +38,12 @@ function showCountdown(event) {
 }
 
 function renderCalendar(events) {
-  const upcoming = events.find(event => calendarPhase(event) !== 'ended');
+  const upcoming = events.find(event => calendarPhase(event) !== 'ended')
+    ?? (calendarPhase(announcedEdition) !== 'ended' ? announcedEdition : undefined);
+  const isWhiteEdition = upcoming && Date.parse(upcoming.starts_at) === Date.parse(announcedEdition.starts_at);
+  element('edition-dress').hidden = !isWhiteEdition;
+  element('programme-link').hidden = !upcoming || upcoming === announcedEdition;
+  element('edition-label').textContent = upcoming?.title.replace(/^RESTART RETREAT\s*[—–-]\s*/i, '') ?? 'RESTART RETREAT';
   if (upcoming) {
     element('next-date').textContent = formatRange(upcoming) + ' · время Баку';
     element('next-title').textContent = upcoming.title;
@@ -50,7 +55,7 @@ function renderCalendar(events) {
     element('schedule-status').textContent = upcoming.preliminary ? 'Время предварительное. Часовой пояс — Баку.' : 'Время Баку.';
     element('registration-status').textContent = upcoming.registration_open
       ? 'Регистрация открыта для приглашённых.'
-      : 'Используйте email, на который организатор оформил приглашение.';
+      : 'Личные приглашения организатор отправляет отдельно.';
     showCountdown(upcoming);
   } else {
     element('next-date').textContent = 'Следующая дата уточняется';
@@ -59,7 +64,7 @@ function renderCalendar(events) {
   }
 
   const past = events.filter(event => calendarPhase(event) === 'ended').reverse();
-  if (!past.length || events[0] === announcedEdition) return;
+  if (!past.length) return;
   element('past-events').replaceChildren(...past.map(event => {
     const article = document.createElement('article');
     const heading = document.createElement('h3');
@@ -73,10 +78,4 @@ function renderCalendar(events) {
 
 const events = await loadRetreatCalendar();
 events.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
-if (events.length) {
-  renderCalendar(events);
-} else {
-  renderCalendar([announcedEdition]);
-  element('schedule-status').textContent = 'Предварительное расписание по Баку. Уточните время у организатора.';
-  element('registration-status').textContent = '';
-}
+renderCalendar(events);

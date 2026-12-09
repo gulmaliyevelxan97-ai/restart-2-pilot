@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="RESTART RETREAT — йога, медитация и дыхательные практики. Ближайший ретрит 5–6 декабря 2026 года.">
+  <meta name="description" content="RESTART RETREAT — йога, медитация и дыхательные практики. WHITE EXPERIENCE — 12–13 декабря 2026 года.">
   <meta name="theme-color" content="#091b16">
   <title>RESTART RETREAT</title>
   <link rel="icon" href="./assets/pwa/restart-192.png">
   <link rel="stylesheet" href="./retreat.css?v=2026.12.01.7">
-  <script type="module" src="./retreat.mjs?v=2026.12.01.5"></script>
+  <script type="module" src="./retreat.mjs?v=2026.12.12.1"></script>
 </head>
 <body>
   <header class="top shell">
@@ -22,10 +22,10 @@
     <section class="hero shell" aria-labelledby="hero-title">
       <picture><img src="./app/retreat-media/pool-meditation-94da0dcf.webp" alt="" fetchpriority="high"></picture>
       <div class="hero-copy">
-        <p class="eyebrow" translate="no">WHITE &amp; BLACK EXPERIENCE</p>
+        <p id="edition-label" class="eyebrow" translate="no">WHITE EXPERIENCE</p>
         <h1 id="hero-title" translate="no">RESTART<br>RETREAT</h1>
         <p>Йога, медитация и время для себя.</p>
-        <p id="next-date" class="event-date">5–6 декабря 2026 · время Баку</p>
+        <p id="next-date" class="event-date">12–13 декабря 2026 · время Баку</p>
         <div id="countdown" class="countdown" aria-live="off" hidden></div>
         <a class="button" href="#registration">Участие в ретрите</a>
       </div>
@@ -48,15 +48,16 @@
       <div>
         <p class="eyebrow">Ближайший ретрит</p>
         <h2 id="calendar-title">Календарь</h2>
-        <p id="next-title" translate="no">WHITE &amp; BLACK EXPERIENCE</p>
-        <p id="schedule">5–6 декабря 2026 · время Баку</p>
+        <p id="next-title" translate="no">WHITE EXPERIENCE</p>
+        <p id="schedule">Сбор: 12 декабря, 14:00 · Начало: 12 декабря, 16:00 · Выезд: 13 декабря, 12:00 · время Баку</p>
+        <p id="edition-dress">Дресс-код: удобная белая одежда. Можно прийти в ней или взять её с собой.</p>
         <p id="schedule-status" class="muted"></p>
-        <a class="text-link" href="./app/#retreat/programme">Программа ретрита</a>
+        <a id="programme-link" class="text-link" href="./app/#retreat/programme" hidden>Программа ретрита</a>
       </div>
       <div id="registration" class="panel" aria-labelledby="registration-title">
         <h2 id="registration-title">Регистрация</h2>
         <p>Участие по личному приглашению. Если оно уже у вас, откройте ссылку от организатора и используйте указанный в приглашении email.</p>
-        <p id="registration-status" class="muted"></p>
+        <p id="registration-status" class="muted">Личные приглашения организатор отправляет отдельно.</p>
         <p>В кабинете доступны программа, материалы для подготовки и сообщения организатора.</p>
         <a class="button" href="./participants/">Войти в кабинет</a>
       </div>
