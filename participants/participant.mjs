@@ -40,6 +40,19 @@ const announcedEdition = {
  starts_at:'2026-12-12T16:00:00+04:00', ends_at:'2026-12-13T12:00:00+04:00', preliminary:false
 };
 const announcementOnly={ru:'Личные приглашения на этот ретрит организатор отправит отдельно.',az:'Bu görüş üçün şəxsi dəvətləri təşkilatçı ayrıca göndərəcək.',en:'The organizer will send personal invitations for this retreat separately.'};
+const previewCopy={
+ ru:['Что вас ждёт','Йога, медитация и дыхательные практики. В практиках можно участвовать в своём темпе.','Наденьте удобную белую одежду или возьмите её с собой. Второй комплект не нужен.','Этот раздел открыт без регистрации. Для личного кабинета нужна персональная ссылка доступа.'],
+ az:['Sizi nə gözləyir?','Yoqa, meditasiya və nəfəs məşqləri. Hər kəs məşqlərə öz tempində qoşula bilər.','Rahat ağ geyimdə gəlin və ya onu özünüzlə gətirin. İkinci dəst lazım deyil.','Bu bölməyə qeydiyyatsız baxa bilərsiniz. Şəxsi kabinetə giriş üçün fərdi keçid lazımdır.'],
+ en:['What to expect','Yoga, meditation and breathing practices. You can take part at your own pace.','Wear comfortable white clothing or bring it with you. No second outfit is needed.','You can read this section without registering. A personal access link is required for the participant account.']
+};
+function renderPublicPreview(event, phase){
+ const preview=el('retreat-preview');
+ preview.hidden=!event || phase==='ended' || Date.parse(event.starts_at)!==Date.parse(announcedEdition.starts_at);
+ if(preview.hidden) return;
+ ['preview-title','preview-practice','preview-dress','preview-access'].forEach((id,i)=>{
+  el(id).textContent=previewCopy[language][i];
+ });
+}
 const calendarPromise=loadRetreatCalendar();
 let featuredRetreat;
 const eventCopy={
@@ -50,6 +63,7 @@ const eventCopy={
 function updateRetreatCountdown(){
  if(!featuredRetreat) return;
  const clock=retreatOfficialClock(new Date(),featuredRetreat);
+ if(clock.phase==='ended') renderPublicPreview(featuredRetreat,clock.phase);
  const active=clock.phase==='countdown';
  const text=eventCopy[language];
  const countdown=el('participant-countdown');
@@ -65,6 +79,7 @@ function renderEventHeader(){
  const text=eventCopy[language];
  const dateFormatter=retreatDateFormat(language);
  el('participant-edition').textContent=event?.title.replace(/^RESTART RETREAT\s*[—–-]\s*/i,'') || 'RESTART RETREAT';
+ renderPublicPreview(event,event && calendarPhase(event));
  const access=el('event-access-status');
  access.hidden=event!==announcedEdition;
  access.textContent=access.hidden?'':announcementOnly[language];
