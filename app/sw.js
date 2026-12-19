@@ -1,5 +1,5 @@
 /* The app has an independent scope and cache. Bump VERSION when shell assets change. */
-const VERSION = 'pilot-20261219-open-12';
+const VERSION = 'pilot-20261219-open-13';
 const base = new URL(self.registration.scope);
 const prefix = 'restart-app:' + base.pathname + ':';
 const name = prefix + VERSION;
@@ -7,7 +7,7 @@ const name = prefix + VERSION;
 const shell = base.href;
 const indexPath = new URL('./index.html',base).pathname;
 const resources = new Set([
- './app-update.mjs','./retreat-calendar.mjs','./retreat-calendar-editor.mjs','./swipe-navigation.mjs','./retreat-connect.mjs','./retreat-tasks.mjs','./retreat-mentor-tasks.mjs','./retreat-forms.mjs','./retreat-experience.mjs','./retreat-letter.mjs','./retreat-control.mjs','./retreat-analytics.mjs','./retreat-preparation.mjs','./retreat-event-details.mjs','./retreat-welcome.mjs','./retreat-intention.mjs','./retreat-opening.mjs','./retreat-official.mjs','./retreat-mentor-admissions.mjs','./retreat-admission-request.mjs','./retreat-programme-editor.mjs','./retreat-programme.mjs','./practice-guide.mjs','./week.css','./week.mjs','./notification-plan.mjs','./premium.css','./theme.js','./academy-programs.mjs','./booking-calendar.mjs','./personal-plan.mjs','./progress-view.mjs','./school.mjs','./school-notices.mjs','./cloud-config.mjs','./cloud-auth.mjs','./cloud-copy.mjs','./cloud-data.mjs','./','./style.css','./ui.mjs','./content.mjs','./state.mjs','./manifest.webmanifest',
+ './rebirth-push.mjs','./app-update.mjs','./retreat-calendar.mjs','./retreat-calendar-editor.mjs','./swipe-navigation.mjs','./retreat-connect.mjs','./retreat-tasks.mjs','./retreat-mentor-tasks.mjs','./retreat-forms.mjs','./retreat-experience.mjs','./retreat-letter.mjs','./retreat-control.mjs','./retreat-analytics.mjs','./retreat-preparation.mjs','./retreat-event-details.mjs','./retreat-welcome.mjs','./retreat-intention.mjs','./retreat-opening.mjs','./retreat-official.mjs','./retreat-mentor-admissions.mjs','./retreat-admission-request.mjs','./retreat-programme-editor.mjs','./retreat-programme.mjs','./practice-guide.mjs','./week.css','./week.mjs','./notification-plan.mjs','./premium.css','./theme.js','./academy-programs.mjs','./booking-calendar.mjs','./personal-plan.mjs','./progress-view.mjs','./school.mjs','./school-notices.mjs','./cloud-config.mjs','./cloud-auth.mjs','./cloud-copy.mjs','./cloud-data.mjs','./','./style.css','./ui.mjs','./content.mjs','./state.mjs','./manifest.webmanifest',
  './retreat-media/pool-meditation-94da0dcf.webp','./retreat-media/villa.webp',
  './retreat-media/group-yoga.webp','./retreat-media/group-meditation.webp','./retreat-media/practice-sound.webp','./retreat-media/practice-tea.webp',
  '../assets/pwa/restart-192.png','../assets/pwa/restart-512.png',
@@ -54,6 +54,9 @@ self.addEventListener('push',event=>{
  let payload;
  try {payload = event.data?.json();}
  catch {return;}
+ if(payload?.type==='rebirth' && /^[0-9a-f-]{36}$/i.test(payload.id) && typeof payload.body==='string' && payload.body.length<=240){
+  event.waitUntil(self.registration.showNotification('RESTART RETREAT',{body:payload.body,tag:'rebirth-'+payload.id,icon:new URL('../assets/pwa/restart-192.png',base).href,badge:new URL('../assets/pwa/restart-192.png',base).href,data:{retreat:true}}));return;
+ }
  const period = payload?.period;
  if (!['morning','day','evening'].includes(period) || !/^\d{4}-\d{2}-\d{2}$/.test(payload.day)) return;
  const copy = Object.hasOwn(pushCopy,payload.locale) ? pushCopy[payload.locale] : pushCopy.en;
@@ -64,6 +67,9 @@ self.addEventListener('push',event=>{
 });
 
 self.addEventListener('notificationclick',event=>{
+ if(event.notification.data?.retreat && /^rebirth-[0-9a-f-]{36}$/i.test(event.notification.tag)){
+  event.notification.close();event.waitUntil((async()=>{const target=new URL('./#retreat',base).href;const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});const app=windows.find(client=>isAppPage(new URL(client.url)));if(app){await app.navigate(target);return app.focus();}return self.clients.openWindow(target);})());return;
+ }
  if (!/^restart-\d{4}-\d{2}-\d{2}-(morning|day|evening)$/.test(event.notification.tag)) return;
  event.notification.close();
  event.waitUntil((async()=>{

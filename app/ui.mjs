@@ -1,3 +1,4 @@
+import {bindRebirthPush} from './rebirth-push.mjs';
 import {loadRetreatCalendar,currentRetreat,calendarPhase,retreatStorage} from './retreat-calendar.mjs';
 import {watchAppUpdates} from './app-update.mjs';
 import {bindRetreatGuided,renderRetreatGuided} from './retreat-intention.mjs';
@@ -604,6 +605,7 @@ function render() {
  bindRetreatLetter(screen,lang(),retreatLocal);
  bindRetreatOpening(screen);
  bindRetreatOfficial(screen,lang(),event);
+ bindRebirthPush(screen,lang());
  const retreatOutlet = document.getElementById('retreat-mentor-outlet');
  if (retreatOutlet) {
   const user = cloud?.user;
