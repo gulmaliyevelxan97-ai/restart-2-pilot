@@ -1,4 +1,4 @@
-import {applySiteLanguage} from './retreat-copy.mjs?v=2026.12.19.7';
+import {applySiteLanguage} from './retreat-copy.mjs?v=2026.12.19.12';
 import {calendarPhase, loadRetreatCalendar, retreatDateFormat} from './app/retreat-calendar.mjs';
 import {bindRetreatOfficial, renderRetreatHeroClock} from './app/retreat-official.mjs';
 
