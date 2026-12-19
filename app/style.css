@@ -462,3 +462,19 @@ html{scroll-padding-block-end:var(--nav-clearance)}
 .retreat-practice-gallery figure { min-width:0; margin:0; scroll-snap-align:start; align-self:start; }
 .retreat-practice-gallery img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; border-radius:.75rem; }
 .retreat-practice-gallery figcaption { padding:.35rem .1rem; font-weight:600; }
+
+/* REBIRTH welcome and practical first screen. */
+.rebirth-lead{font-family:Georgia,serif;font-size:clamp(1.12rem,4.8vw,1.65rem);line-height:1.45;max-width:38ch;text-wrap:balance;margin-block:.45rem!important}
+.rebirth-facts{font-size:.88rem;line-height:1.5;font-weight:600;overflow-wrap:anywhere}
+.retreat-hero .rebirth-facts{color:#ead8ad;margin-bottom:.55rem}
+.rebirth-welcome{border-inline-start:3px solid #b79555;padding:clamp(1rem,4vw,1.7rem)}
+.rebirth-welcome h2{font-family:Georgia,serif;font-weight:500}
+.rebirth-welcome>p{line-height:1.65;max-width:65ch}
+.rebirth-signature{border-top:1px solid var(--line);padding-top:.8rem;margin-bottom:0}
+.rebirth-signature small{display:block;font-size:.8rem;opacity:.8;margin-top:.15rem}
+.rebirth-practices{list-style:none;padding:0;display:grid;gap:.5rem;margin:.65rem 0 1rem}
+.rebirth-practices li{display:grid;grid-template-columns:.6rem minmax(0,1fr);gap:.65rem;align-items:baseline;padding:.6rem .55rem;background:#ae894d12;border-radius:.55rem;line-height:1.48;overflow-wrap:anywhere}
+.rebirth-practices li::before{content:'';display:block;width:.4rem;height:.4rem;background:#b79555;border-radius:50%;align-self:start;margin-top:.5rem}
+@media(min-width:700px){.rebirth-practices{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+
+.retreat-hero .rebirth-date{font-weight:700;color:#f6d995;font-size:1rem;margin-top:.25rem}
