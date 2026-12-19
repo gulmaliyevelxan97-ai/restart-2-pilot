@@ -57,7 +57,7 @@ const copy = {
  presence:['Уважай себя и других. Делись только тем, чем хочешь поделиться. Бережно относись к личным историям, без давления и осуждения.','Özünə və başqalarına hörmət et. Yalnız paylaşmaq istədiyini danış. Şəxsi hekayələrə təzyiq və mühakimə olmadan yanaş.','Respect yourself and others. Share only what you wish to share. Treat personal stories with care, without pressure or judgement.'],
  support:['Если почувствуешь дискомфорт, сообщи наставнику.','Narahatlıq hiss etsən, mentora bildir.','Tell your mentor if you feel uncomfortable.'],
  principles:['Практики добровольны. Можно отказаться или остановиться в любой момент. Уважайте личные границы и конфиденциальность. Прикосновения, фото и видео требуют предварительного согласия.','Praktikalar könüllüdür. İstənilən vaxt imtina edə və ya dayana bilərsiniz. Şəxsi sərhədlərə və məxfiliyə hörmət edin. Toxunuş, foto və video çəkilişi üçün əvvəlcədən razılıq alınmalıdır.','Practices are optional. You may decline or stop at any time. Respect personal boundaries and confidentiality. Touch, photos and video require prior consent.'],
- registration:['Регистрация','Qeydiyyat','Registration'],
+ registration:['Личный кабинет (по желанию)','Şəxsi kabinet (istəyə bağlı)','Personal account (optional)'],
  readiness:['Забота о себе','Özünə qayğı','Self-care'],
  currentState:['Оценка текущего состояния','Hazırkı halın qiymətləndirilməsi','Current-state check-in'],
  selfDiscovery:['Встреча с собой','Özünlə görüş','Meet yourself'],
@@ -85,7 +85,7 @@ const copy = {
  intention:['Анкеты и «Моё намерение»','Anketlər və «Niyyətim»','Forms and “My intention”'],
  tasks:['Задания','Tapşırıqlar','Tasks'],
  connect:['Наставник и объявления','Mentor və elanlar','Mentor and announcements'],
- guest:['Программа группы, индивидуальные задания, переписка и рекомендации доступны после входа и допуска в группу.','Qrup proqramı, fərdi tapşırıqlar, yazışmalar və tövsiyələr giriş və qrupa qəbuldan sonra açılır.','The cohort programme, individual tasks, messages and recommendations are available after sign-in and approval.'],
+ guest:['Общие практики и подготовка открыты без регистрации. Для индивидуальных заданий и переписки нужен личный кабинет.','Ümumi praktikalar və hazırlıq qeydiyyatsız açıqdır. Fərdi tapşırıqlar və yazışmalar üçün şəxsi kabinet lazımdır.','General practices and preparation are open without registration. Individual tasks and messages require a personal account.'],
  back:['На экран «Сегодня»','«Bu gün» bölməsinə','Back to Today']
 };
 
@@ -158,13 +158,13 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
   programme:()=>details({programme:true})+(signedIn?panel('programme',link('retreat-programme','programme')):'')+concept,
   opening:()=>panel('opening',(event?.id===novemberRetreat?'<div class="retreat-villa-gallery">'+photo('villa.webp','villa')+photo('villa-pool.webp','pool')+photo('villa-lounge.webp','lounge')+'</div>':practiceGallery)+
     details({summaryOnly:true})+
-    (signedIn?'<div id="retreat-event-details-outlet"></div>':'<p>'+['Маршрут доступен в кабинете после одобрения заявки.','Marşrut müraciət təsdiqləndikdən sonra kabinetdə görünür.','Directions appear in your account after approval.'][language]+'</p>'))+attire+panel('packing','<p>'+(rebirth?['Личные вещи для ночёвки, если планируешь остаться.','Gecələməyi planlaşdırırsansa, şəxsi əşyalarını götür.','Bring personal items if you plan to stay overnight.'][language]:t('packingNote'))+'</p>')+panel('rules','<ul class="retreat-rules">'+['presence','principles','support'].map((key,i)=>
+    (signedIn?'<div id="retreat-event-details-outlet"></div>':'<p>'+['Адрес организатор сообщит после подтверждения участия в WhatsApp.','Ünvanı təşkilatçı iştirak WhatsApp vasitəsilə təsdiqləndikdən sonra bildirəcək.','The organizer will share the address after attendance is confirmed on WhatsApp.'][language]+'</p>'))+attire+panel('packing','<p>'+(rebirth?['Личные вещи для ночёвки, если планируешь остаться.','Gecələməyi planlaşdırırsansa, şəxsi əşyalarını götür.','Bring personal items if you plan to stay overnight.'][language]:t('packingNote'))+'</p>')+panel('rules','<ul class="retreat-rules">'+['presence','principles','support'].map((key,i)=>
      '<li><span aria-hidden="true">'+['◇','✓','↔'][i]+'</span>'+t(key)+'</li>').join('')+'</ul>')+
     '<section id="retreat-checklist" class="panel retreat-panel"><h2>'+t('checklist')+'</h2>'+preparation+'</section>'+renderRetreatOpening(lang),
   preparation:()=>flow+
     panel('prepare','<div class="actions">'+link('retreat/opening','opening')+link('practice/breathing','breathe')+link('practice/meditation','meditate')+'</div>'),
   intention:()=>intention+(signedIn?panel('intention',link('retreat-forms','intention')):''),
-  mentor:()=>panel('mentor',signedIn?'<div class="actions">'+link('retreat-tasks','tasks')+link('retreat-connect','connect')+'</div>':restricted+'<a class="button" href="https://gulmaliyevelxan97-ai.github.io/restart-2-pilot/participants/">'+['Войти или зарегистрироваться','Daxil ol və ya qeydiyyatdan keç','Sign in or register'][language]+'</a>'),
+  mentor:()=>panel('mentor',signedIn?'<div class="actions">'+link('retreat-tasks','tasks')+link('retreat-connect','connect')+'</div>':restricted+'<a class="button" href="https://gulmaliyevelxan97-ai.github.io/restart-2-pilot/participants/">'+['Личный кабинет (по желанию)','Şəxsi kabinet (istəyə bağlı)','Personal account (optional)'][language]+'</a>'),
   letter:()=>letter,
   after:()=>'<section class="panel retreat-horizon"><span aria-hidden="true">◯</span><h2>'+t('afterTitle')+'</h2><p>'+t('afterIntro')+'</p></section>'+reflection+
    panel('after','<p>'+t('followup')+'</p>'+link('retreat/intention','myIntention')+link('retreat/letter','letter')+'<div class="retreat-next-step"><h3>'+t('nextStep')+'</h3><div class="actions">'+link('journal','journal')+link('practice/meditation','meditate')+'</div></div>'+

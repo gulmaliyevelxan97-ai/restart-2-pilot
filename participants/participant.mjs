@@ -15,12 +15,15 @@ const callback=new URL('./',location.href).href;
 const confirmationHelp='Подтвердите email по ссылке из последнего письма RESTART, затем войдите с паролем, который создали. Если письма нет, проверьте «Спам» или отправьте письмо ещё раз.';
 const el=id=>document.getElementById(id);
 let language=participantLanguage();
+function guestAccessCopy(){const copy={ru:['Свободный доступ','Пользуйтесь приложением без регистрации. Личный кабинет нужен только для персональных возможностей.','Открыть приложение без входа →'],az:['Sərbəst giriş','Tətbiqdən qeydiyyatsız istifadə edin. Şəxsi kabinet yalnız fərdi imkanlar üçündür.','Tətbiqi giriş etmədən aç →'],en:['Free access','Use the app without registration. A personal account is only needed for private features.','Open the app without signing in →']}[language];['guest-access-title','guest-access-note','guest-access-link'].forEach((id,i)=>el(id).textContent=copy[i]);}
+guestAccessCopy();
 el('participant-language').value=language;
 translateParticipant(language);
 const push=notifications({client,getLanguage:()=>language});
 el('participant-language').onchange=()=>{
  language=el('participant-language').value;
  translateParticipant(language);
+ guestAccessCopy();
  renderEventHeader();
  renderMentorInviteCopy();
  if(!el('account').hidden){
@@ -42,9 +45,9 @@ const announcedEdition = {
 };
 const announcementOnly={ru:'Личные приглашения на этот ретрит организатор отправит отдельно.',az:'Bu görüş üçün şəxsi dəvətləri təşkilatçı ayrıca göndərəcək.',en:'The organizer will send personal invitations for this retreat separately.'};
 const previewCopy={
- ru:['Что вас ждёт','Йога, медитация, шавасана и живое звучание ханга, тибетских поющих чаш и других шаманских музыкальных инструментов, чайная церемония, «Дыхание дракона» (добровольный индивидуальный массаж огнём при соблюдении мер безопасности), рефлексия года, намерение на новый год, FREEDOM, совместный завтрак и секретная программа. Стоимость — 70 AZN. Два дня, ночёвка по желанию.','Наденьте удобную белую одежду или возьмите её с собой. Второй комплект не нужен.','Этот раздел открыт без регистрации. Для личного кабинета нужна персональная ссылка доступа.'],
- az:['Sizi nə gözləyir?','Yoqa, meditasiya, şavasana və hanq, Tibet səs kasaları, digər şaman musiqi alətlərinin canlı sədaları, çay mərasimi, «Əjdaha nəfəsi» (təhlükəsizlik qaydalarına əməl etməklə könüllü fərdi od masajı), ilin yekunlarına nəzər, yeni il üçün niyyət, FREEDOM, birgə səhər yeməyi və gizli proqram. Qiymət — 70 AZN. İki gün, gecələmək istəyə bağlıdır.','Rahat ağ geyimdə gəlin və ya onu özünüzlə gətirin. İkinci dəst lazım deyil.','Bu bölməyə qeydiyyatsız baxa bilərsiniz. Şəxsi kabinetə giriş üçün fərdi keçid lazımdır.'],
- en:['What to expect','Yoga, meditation, shavasana with live handpan, Tibetan singing bowls and other shamanic musical instruments, tea ceremony, Dragon Breath (optional individual fire massage subject to safety measures), year-end reflection, intention setting, FREEDOM, shared breakfast and a secret programme. Price: 70 AZN. Two days, overnight stay optional.','Wear comfortable white clothing or bring it with you. No second outfit is needed.','You can read this section without registering. A personal access link is required for the participant account.']
+ ru:['Что вас ждёт','Йога, медитация, шавасана и живое звучание ханга, тибетских поющих чаш и других шаманских музыкальных инструментов, чайная церемония, «Дыхание дракона» (добровольный индивидуальный массаж огнём при соблюдении мер безопасности), рефлексия года, намерение на новый год, FREEDOM, совместный завтрак и секретная программа. Стоимость — 70 AZN. Два дня, ночёвка по желанию.','Наденьте удобную белую одежду или возьмите её с собой. Второй комплект не нужен.','Приложение открыто без регистрации. Персональная ссылка нужна только для закрытых возможностей личного кабинета.'],
+ az:['Sizi nə gözləyir?','Yoqa, meditasiya, şavasana və hanq, Tibet səs kasaları, digər şaman musiqi alətlərinin canlı sədaları, çay mərasimi, «Əjdaha nəfəsi» (təhlükəsizlik qaydalarına əməl etməklə könüllü fərdi od masajı), ilin yekunlarına nəzər, yeni il üçün niyyət, FREEDOM, birgə səhər yeməyi və gizli proqram. Qiymət — 70 AZN. İki gün, gecələmək istəyə bağlıdır.','Rahat ağ geyimdə gəlin və ya onu özünüzlə gətirin. İkinci dəst lazım deyil.','Tətbiq qeydiyyatsız açıqdır. Fərdi keçid yalnız şəxsi kabinetin qapalı imkanları üçün lazımdır.'],
+ en:['What to expect','Yoga, meditation, shavasana with live handpan, Tibetan singing bowls and other shamanic musical instruments, tea ceremony, Dragon Breath (optional individual fire massage subject to safety measures), year-end reflection, intention setting, FREEDOM, shared breakfast and a secret programme. Price: 70 AZN. Two days, overnight stay optional.','Wear comfortable white clothing or bring it with you. No second outfit is needed.','The app is open without registration. A personal access link is only required for private account features.']
 };
 function renderPublicPreview(event, phase){
  const preview=el('retreat-preview');

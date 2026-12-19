@@ -3,7 +3,7 @@
   "name": "RESTART",
   "short_name": "RESTART",
   "description": "RESTART · Today, practices, progress and journal",
-  "start_url": "./",
+  "start_url": "./#retreat",
   "scope": "./",
   "display": "standalone",
   "background_color": "#142820",

@@ -33,7 +33,7 @@ export const strings = {
  today:['Сегодня','Bu gün','Today'], practices:['Практики','Məşqlər','Practices'],
  path:['Мой путь','Yolum','My path'], journal:['Дневник','Gündəlik','Journal'],
  profile:['Профиль','Profil','Profile'], schedule:['Расписание','Cədvəl','Schedule'],
- demo:['Демо · данные на этом устройстве','Demo · məlumatlar bu cihazdadır','Demo · data on this device'],
+ demo:['Свободный доступ · данные на этом устройстве','Sərbəst giriş · məlumatlar bu cihazdadır','Free access · data on this device'],
  welcome:['Добро пожаловать','Xoş gəlmisiniz','Welcome'],
  daily:['Практика дня','Günün məşqi','Daily practice'],
  start:['Начать практику','Məşqə başla','Start practice'], resume:['Продолжить','Davam et','Continue'],

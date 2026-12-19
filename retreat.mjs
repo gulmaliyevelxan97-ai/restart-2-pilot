@@ -1,4 +1,4 @@
-import {applySiteLanguage} from './retreat-copy.mjs?v=2026.12.19.6';
+import {applySiteLanguage} from './retreat-copy.mjs?v=2026.12.19.7';
 import {calendarPhase, loadRetreatCalendar, retreatDateFormat} from './app/retreat-calendar.mjs';
 import {bindRetreatOfficial, renderRetreatHeroClock} from './app/retreat-official.mjs';
 
@@ -60,9 +60,7 @@ function renderCalendar(events) {
       ui.departure + ' — ' + dateTime.format(new Date(upcoming.ends_at))
     ].join('\n');
     element('schedule-status').textContent = upcoming.preliminary ? ui.preliminary : ui.baku;
-    element('registration-status').textContent = upcoming.registration_open
-      ? ui.open
-      : ui.invite;
+    element('registration-status').textContent = ui.invite;
     showCountdown(upcoming);
   } else {
     element('next-date').textContent = ui.pending;
