@@ -9,7 +9,7 @@ import {renderRetreatOpening} from './retreat-opening.mjs';
 
 const title = 'RESTART RETREAT';
 const media = './retreat-media/';
-const heroImage = 'practice-yoga.webp';
+const heroImage = 'group-yoga.webp';
 const copy = {
  entry:['Открыть раздел ретрита','Retrit bölməsini aç','Explore the retreat'],
  welcome:['Добро пожаловать','Xoş gəlmisən','Welcome'],
@@ -138,7 +138,7 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
    '</span><span aria-hidden="true">›</span></a></li>').join('')+'</ol></nav>';
  const photo=(file,label)=>'<img class="retreat-photo" src="'+media+file+'" alt="'+t(label)+'" loading="lazy" decoding="async">';
  const practiceGallery='<div class="retreat-practice-gallery" data-no-swipe tabindex="0" role="region" aria-label="'+t('practiceGallery')+'">'+
-  [['practice-yoga.webp','practiceYoga'],['pool-meditation-94da0dcf.webp','practiceMeditation'],['practice-sound.webp','practiceSound'],['practice-tea.webp','practiceTea']].map(([file,label])=>'<figure>'+photo(file,label)+'<figcaption>'+t(label)+'</figcaption></figure>').join('')+'</div><p class="muted">'+t('practiceNote')+'</p>';
+  [['group-yoga.webp','practiceYoga'],['group-meditation.webp','practiceMeditation'],['practice-sound.webp','practiceSound'],['practice-tea.webp','practiceTea']].map(([file,label])=>'<figure>'+photo(file,label)+'<figcaption>'+t(label)+'</figcaption></figure>').join('')+'</div><p class="muted">'+t('practiceNote')+'</p>';
  const conceptImage=file=>'<figure>'+photo(file,'illustration')+'<figcaption>'+t('illustration')+'</figcaption></figure>';
  const flow=panel('preparation','<ol class="retreat-stages"><li><a href="https://gulmaliyevelxan97-ai.github.io/restart-2-pilot/participants/">'+t('registration')+'</a></li>'+
   ['readiness','currentState','selfDiscovery'].map(key=>'<li>'+(signedIn?'<a href="#retreat-forms">'+t(key)+'</a>':t(key)+
