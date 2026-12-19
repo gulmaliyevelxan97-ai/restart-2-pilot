@@ -76,6 +76,30 @@ function renderCalendar(events) {
   }));
 }
 
+
+
+const practiceGallery = document.getElementById('practice-gallery');
+const galleryTools = document.querySelector('.gallery-tools');
+if (practiceGallery && galleryTools) {
+  const previous = galleryTools.querySelector('[data-gallery-prev]');
+  const next = galleryTools.querySelector('[data-gallery-next]');
+  const update = () => {
+    previous.disabled = practiceGallery.scrollLeft <= 2;
+    next.disabled = practiceGallery.scrollLeft + practiceGallery.clientWidth >= practiceGallery.scrollWidth - 2;
+  };
+  const move = direction => {
+    const item = practiceGallery.querySelector('figure');
+    const gap = parseFloat(getComputedStyle(practiceGallery).columnGap) || 0;
+    practiceGallery.scrollBy({left: direction * (item.getBoundingClientRect().width + gap), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  };
+  previous.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
+  practiceGallery.addEventListener('scroll', update, {passive:true});
+  addEventListener('resize', update);
+  galleryTools.hidden = false;
+  update();
+}
+
 const events = await loadRetreatCalendar();
 events.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
 renderCalendar(events);

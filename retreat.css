@@ -75,3 +75,16 @@ h1 { margin: .55rem 0 .75rem; font: 500 clamp(2.8rem, 9vw, 6.7rem)/.91 Georgia, 
 .legal-languages a { padding: .25rem .65rem; border: 1px solid var(--line); border-radius: .5rem; }
 .legal-languages a[aria-current="page"] { background: var(--gold); color: #182018; }
 .legal + .footer { border-top: 1px solid var(--line); }
+
+/* A lightweight, native swipe gallery; keyboard and arrow navigation work on desktop. */
+.practice-gallery-section { padding-block: clamp(2rem, 5vw, 3.5rem); border-bottom: 1px solid var(--line); }
+.practice-gallery-section h2 { margin-bottom: .7rem; }
+.practice-gallery { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(86%, 25rem); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: .25rem 0 .8rem; scrollbar-color: var(--gold) #152d24; }
+.practice-gallery figure { scroll-snap-align: start; min-width: 0; }
+.practice-gallery img { aspect-ratio: 3 / 2; }
+.practice-gallery figcaption { color: #f6f0df; font-weight: 650; }
+.practice-gallery:focus-visible, .gallery-tools button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.gallery-tools { display: flex; gap: .5rem; justify-content: flex-end; margin-top: .6rem; }
+.gallery-tools[hidden] { display: none; }
+.gallery-tools button { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: #152d24; color: var(--gold); font-size: 1.3rem; cursor: pointer; }
+.gallery-tools button:disabled { opacity: .35; cursor: default; }
