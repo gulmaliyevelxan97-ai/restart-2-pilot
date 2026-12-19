@@ -25,7 +25,7 @@ export const categories = {
 export const strings = {
  mentor:['Твой наставник','Mentorun','Your mentor'],
  meetMentor:['Познакомиться с наставником','Mentorunla tanış ol','Meet your mentor'],
- mentorRole:['Основатель RESTART и преподаватель йоги','RESTART-ın təsisçisi və yoqa müəllimi','RESTART founder and yoga teacher'],
+ mentorRole:['Основатель RESTART, наставник и преподаватель йоги','RESTART-ın təsisçisi, mentor və yoqa müəllimi','RESTART founder, mentor and yoga teacher'],
  mentorStory:['История RESTART','RESTART-ın yaranması','The RESTART story'],
  mentorSport:['Спортивный путь','İdman yolu','Athletic background'],
  mentorTeaching:['Философия преподавания','Tədris fəlsəfəsi','Teaching philosophy'],
@@ -99,7 +99,14 @@ export const mentorContent = {
  ],
  background: [
   ['Чемпион мира и Европы по каратэ','Karate üzrə dünya və Avropa çempionu','World and European karate champion'],
-  ['Мастер владения нунчаками','Nunçaku ustası','Nunchaku practitioner']
+  ['Мастер владения нунчаками','Nunçaku ustası','Nunchaku master'],
+  ['Финалист турецкого шоу талантов','Türkiyədə istedad yarışmasının finalçısı','Finalist of a Turkish talent show']
+ ],
+ work: [
+  ['Йога, медитация и осознанное движение','Yoqa, meditasiya və şüurlu hərəkət','Yoga, meditation and mindful movement'],
+  ['Каратэ, нунчаки и физическая подготовка','Karate, nunçaku və fiziki hazırlıq','Karate, nunchaku and physical training'],
+  ['RESTART RETREAT — групповые ретриты и практики','RESTART RETREAT — qrup retritləri və təcrübələr','RESTART RETREAT — group retreats and practices'],
+  ['Наставничество, тренировочные программы и мастер-классы','Mentorluq, məşq proqramları və ustad dərsləri','Mentorship, training programmes and masterclasses']
  ],
  teaching: [
   'На занятиях Эльхан соединяет движение, дыхание и внимание. Он предлагает замечать привычки тела и выбирать темп, в котором движение остаётся осознанным.',

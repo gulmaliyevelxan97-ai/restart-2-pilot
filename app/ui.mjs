@@ -56,7 +56,7 @@ $('#skip-to-content').addEventListener('click',()=>{
  screen.focus();
  screen.scrollIntoView({block:'start'});
 });
-const tabs = ['retreat', 'practices', 'academy', 'path', 'profile'];
+const tabs = ['retreat', 'practices', 'mentor', 'path', 'profile'];
 const icons = {
  today:'M3 10l9-7 9 7v10H3z M9 20v-6h6v6', practices:'M4 16c5-8 11-8 16 0 M8 17c2-4 6-4 8 0 M12 4v2 M5 7l1.5 1.5 M19 7l-1.5 1.5',
  academy:'M12 6c-3-2-6-3-9-2v15c3-1 6 0 9 2 3-2 6-3 9-2V4c-3-1-6 0-9 2v15',
@@ -68,6 +68,7 @@ const icons = {
  strength:'M8 12h8 M5 5h3v14H5z M16 5h3v14h-3z M2 9h3v6H2z M19 9h3v6h-3z',
  recovery:'M20 16a8 8 0 0 1-12-12 8.5 8.5 0 1 0 12 12',
  path:'M3 20h18 M5 16l5-6 4 3 5-8 M15 5h4v4', journal:'M5 4h13v16H5z M8 8h7 M8 12h7 M8 16h4',
+ mentor:'M15 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M5 21v-3a7 7 0 0 1 14 0v3 M12 14l1 2 2 .3-1.5 1.5.4 2.2-1.9-1-1.9 1 .4-2.2L9 16.3l2-.3z',
  profile:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21v-2a8 8 0 0 1 16 0v2',
  schedule:'M4 6h16v14H4z M8 3v6 M16 3v6 M4 11h16 M8 15h2 M14 15h2', arrow:'M6 18L18 6 M9 6h9v9'
 };
@@ -92,6 +93,7 @@ const mobileStrings = {
  week:['Программа недели','Həftəlik proqram','Weekly program'],
  pathTab:['Прогресс','İrəliləyiş','Progress'],
  academyTab:['Академия','Akademiya','Academy'],
+ mentorTab:['Наставник','Mentor','Mentor'],
  welcomeNote:['Выберите время для движения и внимания к себе.','Hərəkətə və özünüzə diqqət ayırmağa vaxt seçin.','Make time for movement and a moment of attention.'],
  dailyDone:['Выполнено сегодня','Bu gün tamamlanıb','Completed today'],
  dailyActive:['Практика начата','Məşq başlayıb','Practice in progress'],
@@ -156,7 +158,7 @@ function route() {
  }
  if (name === 'retreat') return {name,id:retreatSection(id)};
  if (name === 'week') return {name, id:/^\d{4}-\d{2}-\d{2}$/.test(id) ? id : undefined};
- return {name: [...tabs, 'daily', 'journal', 'schedule', 'mentor'].includes(name) ? name : 'retreat'};
+ return {name: [...tabs, 'daily', 'journal', 'schedule', 'academy'].includes(name) ? name : 'retreat'};
 }
 
 function sampleClass(date) {
@@ -346,7 +348,7 @@ function profile() {
  const reminder = current.reminders;
  const running = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
  return heading('profile')+`<div class="today-actions"><a class="button" href="#journal">${icon('journal')} ${t('journal')}</a>
- <a class="button" href="#${cloud?.user?'classes':'schedule'}">${icon('schedule')} ${t('schedule')}</a></div><p class="muted">${t(cloud?.user?'cloudNetworkNote':'localNote')}</p>
+ <a class="button" href="#${cloud?.user?'classes':'schedule'}">${icon('schedule')} ${t('schedule')}</a><a class="button" href="#academy">${icon('academy')} ${t('academyTab')}</a></div><p class="muted">${t(cloud?.user?'cloudNetworkNote':'localNote')}</p>
  ${cloudConfig?`<p><a class="button" href="#account">${t('account')}</a></p>`:''}
  ${cloud?.user && !cloud.user.is_anonymous ? `<div class="actions"><a class="button" href="#retreat-programme">${t('retreat-programme')}</a>
  <a class="button" href="#retreat-forms">${t('retreat-forms')}</a>
@@ -364,15 +366,16 @@ function profile() {
 }
 
 function mentor() {
- const {history, background, teaching, pillars} = mentorContent;
- return `<a class="link back" href="#daily">← ${t('today')}</a>
+ const {history, background, teaching, pillars, work} = mentorContent;
+ return `<a class="link back" href="#retreat">← ${t('retreatTab')}</a>
  <div class="mentor-hero">
  <div class="mentor-intro"><p class="eyebrow">${t('mentor')}</p><h1>Elxan Gülmalıyev</h1>
- <p>${t('mentorRole')}</p></div>
+ <p>${t('mentorRole')}</p><p>${tr(['Преподаватель Академии физической культуры','Bədən Tərbiyəsi Akademiyasının müəllimi','Physical Education Academy instructor'])}</p><div class="actions"><a class="button" href="https://www.instagram.com/elxanaze001/" target="_blank" rel="noopener noreferrer">Instagram · @elxanaze001</a></div></div>
  </div>
  <div class="mentor-details">
  <section class="panel"><h2>${t('mentorStory')}</h2><p>${tr(history)}</p></section>
  <section class="panel"><h2>${t('mentorSport')}</h2><ul class="mentor-achievements">${background.map(item=>`<li>${tr(item)}</li>`).join('')}</ul></section>
+ <section class="panel"><h2>${tr(['Направления работы','Fəaliyyət istiqamətləri','Areas of work'])}</h2><ul class="mentor-achievements">${work.map(item=>`<li>${tr(item)}</li>`).join('')}</ul></section>
  <section class="panel"><h2>${t('mentorTeaching')}</h2><p>${tr(teaching)}</p></section>
  <section class="mentor-pillars"><h2>${t('mentorPillars')}</h2><dl>${Object.entries(pillars).map(([name,copy])=>
   `<div class="panel"><dt>${name}</dt><dd>${tr(copy)}</dd></div>`).join('')}</dl></section>
@@ -571,8 +574,8 @@ function render() {
  if (['schedule','classes'].includes(current.name)||(current.name==='retreat'&&current.id==='opening')) calendar.setAttribute('aria-current','page');
  else calendar.removeAttribute('aria-current');
  $('#mode').textContent = t(cloud?.user ? 'cloudMode' : cloudConfig ? 'cloudLocal' : 'demo');
- const activeTab = {practice:'practices',journal:'profile',account:'profile','retreat-mentor':'profile','retreat-programme':'profile','retreat-request':'profile','retreat-forms':'profile','retreat-tasks':'retreat','retreat-connect':'retreat',week:'practices',daily:'practices',retreat:'retreat'}[current.name] || current.name;
- const tabLabel = name => t({retreat:'retreatTab',daily:'today',path:'pathTab',academy:'academyTab'}[name] || name);
+ const activeTab = {practice:'practices',journal:'profile',academy:'profile',account:'profile','retreat-mentor':'profile','retreat-programme':'profile','retreat-request':'profile','retreat-forms':'profile','retreat-tasks':'retreat','retreat-connect':'retreat',week:'practices',daily:'practices',retreat:'retreat'}[current.name] || current.name;
+ const tabLabel = name => t({retreat:'retreatTab',daily:'today',path:'pathTab',academy:'academyTab',mentor:'mentorTab'}[name] || name);
  $('#tabs').innerHTML = tabs.map(name=>`<a href="#${name}" ${activeTab===name?'aria-current="page"':''}>${icon(name==='retreat'?'today':name)}<span>${tabLabel(name)}</span></a>`).join('');
  document.title = current.name==='retreat'?'RESTART RETREAT':'RESTART · '+tabLabel(current.name==='practice'?'practices':current.name);
  screen.innerHTML = cloud?.user && !cloud.state && current.name!=='account'
