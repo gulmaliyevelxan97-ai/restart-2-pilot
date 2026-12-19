@@ -1,4 +1,4 @@
-import {novemberRetreat} from './retreat-calendar.mjs';
+import {novemberRetreat,retreatDateFormat} from './retreat-calendar.mjs';
 import {renderRetreatHeroClock,renderRetreatOfficial,renderRetreatCalendarEvent} from './retreat-official.mjs';
 import {retreatChecklistCount} from './retreat-preparation.mjs';
 import {readRetreatLetter} from './retreat-letter.mjs';
@@ -113,11 +113,13 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
  const restricted='<p>'+t('guest')+'</p>';
  const language=Math.max(0,languages.indexOf(lang));
  const prepCount=retreatChecklistCount(storage);
+ const rebirth=event?.title==='RESTART RETREAT — REBIRTH EXPERIENCE';
+ const programmeLabel=['Что тебя ждёт','Səni nə gözləyir','What to expect'][language];
  const descriptions=[
   ['Место, правила и вещи','Məkan, qaydalar və əşyalar','Venue, guidelines and packing'],
   ['Твои шаги до встречи','Görüşə qədər addımların','Your steps before we meet'],
   ['Вопросы для себя','Özün üçün suallar','Questions for yourself'],
-  ['Все события по времени Баку','Bakı vaxtı ilə bütün tədbirlər','Every session in Baku time'],
+  rebirth?['Практики и формат встречи','Praktikalar və görüşün formatı','Practices and event format']:['Все события по времени Баку','Bakı vaxtı ilə bütün tədbirlər','Every session in Baku time'],
   ['Задания, связь и обратная связь','Tapşırıqlar, əlaqə və rəy','Tasks, messages and feedback'],
   ['Сохрани слова для будущего себя','Gələcək özünə sözlərini saxla','Keep a note for your future self'],
   ['Возьми опыт с собой','Təcrübəni özünlə apar','Carry the experience with you']
@@ -128,13 +130,13 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
   '', '',readRetreatLetter(storage).text?saved:'',''];
  const returnUpcoming=event?.id===novemberRetreat && !section?'<p><a href="?#retreat">'+['К предстоящему ретриту','Növbəti retritə keç','Go to the upcoming retreat'][language]+'</a></p>':'';
  const historyLink=history.length && !section?'<section class="panel"><h2>'+['История ретритов','Retritlərin tarixçəsi','Retreat history'][language]+'</h2>'+
-  history.map(row=>'<p><a href="?retreat='+row.id+'#retreat">'+new Intl.DateTimeFormat(lang,{dateStyle:'long',timeZone:'Asia/Baku'}).format(new Date(row.starts_at))+' · '+esc(row.title)+'</a></p>').join('')+'</section>':'';
+  history.map(row=>'<p><a href="?retreat='+row.id+'#retreat">'+retreatDateFormat(lang,false).format(new Date(row.starts_at))+' · '+esc(row.title)+'</a></p>').join('')+'</section>':'';
  const details=opts=>esc?renderRetreatCalendarEvent(lang,event,opts):renderRetreatOfficial(lang,opts);
  const back=section?'<a class="link retreat-home-link" href="#retreat">'+t('overview')+'</a>':'';
  const nav=section?'':'<nav class="retreat-route" aria-label="'+t('nav')+'"><ol>'+
   sections.slice(1).map(([id,label],i)=>'<li><a href="#retreat/'+id+'"><span class="retreat-step-number" aria-hidden="true">'+
    String(i+1).padStart(2,'0')+'</span><span class="retreat-step-icon" aria-hidden="true">'+icons[i]+'</span><span><strong>'+
-   t(label)+'</strong><small>'+descriptions[i][language]+'</small>'+(statuses[i]?'<small class="retreat-step-status">'+statuses[i]+'</small>':'')+
+   (rebirth&&id==='programme'?programmeLabel:t(label))+'</strong><small>'+descriptions[i][language]+'</small>'+(statuses[i]?'<small class="retreat-step-status">'+statuses[i]+'</small>':'')+
    '</span><span aria-hidden="true">›</span></a></li>').join('')+'</ol></nav>';
  const photo=(file,label)=>'<img class="retreat-photo" src="'+media+file+'" alt="'+t(label)+'" loading="lazy" decoding="async">';
  const practiceGallery='<div class="retreat-practice-gallery" data-no-swipe tabindex="0" role="region" aria-label="'+t('practiceGallery')+'">'+
@@ -145,8 +147,7 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
   '<small class="retreat-stage-status">'+t('assignmentPending')+'</small>')+'</li>').join('')+
   '<li><a href="#retreat/opening">'+t('meditation')+'</a></li>'+
   '<li><a href="#retreat/intention">'+t('myIntention')+'</a></li><li><a href="#retreat/opening">'+t('checklist')+'</a></li></ol><p>'+t('formsAccess')+'</p>');
- const rebirth=event?.title==='RESTART RETREAT — REBIRTH EXPERIENCE';
- const rebirthIntro=['Заверши год осознанно и сформируй намерение на новый. Йога, медитация, шавасана, живое звучание ханга, тибетских поющих чаш и других шаманских музыкальных инструментов, чайная церемония, «Дыхание дракона» (добровольный индивидуальный массаж огнём при соблюдении мер безопасности), рефлексия, FREEDOM, совместный завтрак и секретная программа. 70 AZN · два дня, ночёвка по желанию.','İli şüurlu şəkildə yekunlaşdır və yeni il üçün niyyətini müəyyən et. Yoqa, meditasiya, şavasana, hanq, Tibet səs kasaları və digər şaman musiqi alətlərinin canlı sədaları, çay mərasimi, «Əjdaha nəfəsi» (təhlükəsizlik qaydalarına əməl etməklə könüllü fərdi od masajı), düşüncə, FREEDOM, birgə səhər yeməyi və gizli proqram. 70 AZN · iki gün, gecələmək istəyə bağlıdır.','Close the year mindfully and set an intention for the new one. Yoga, meditation, shavasana, live handpan, Tibetan singing bowls and other shamanic musical instruments, tea ceremony, Dragon Breath (optional individual fire massage subject to safety measures), reflection, FREEDOM, shared breakfast and a secret programme. 70 AZN · two days, optional overnight stay.'][language];
+ const rebirthIntro=['Заверши год осознанно и сформируй намерение на новый. Йога, медитация, шавасана, живое звучание ханга, тибетских поющих чаш и других шаманских музыкальных инструментов, чайная церемония, «Дыхание дракона» (добровольный индивидуальный массаж огнём при соблюдении мер безопасности), рефлексия, FREEDOM, совместный завтрак и секретная программа. 70 AZN · два дня, ночёвка по желанию. Дресс-код — белая одежда.','İli şüurlu şəkildə yekunlaşdır və yeni il üçün niyyətini müəyyən et. Yoqa, meditasiya, şavasana, hanq, Tibet səs kasaları və digər şaman musiqi alətlərinin canlı sədaları, çay mərasimi, «Əjdaha nəfəsi» (təhlükəsizlik qaydalarına əməl etməklə könüllü fərdi od masajı), düşüncə, FREEDOM, birgə səhər yeməyi və gizli proqram. 70 AZN · iki gün, gecələmək istəyə bağlıdır. Geyim qaydası — ağ geyim.','Close the year mindfully and set an intention for the new one. Yoga, meditation, shavasana, live handpan, Tibetan singing bowls and other shamanic musical instruments, tea ceremony, Dragon Breath (optional individual fire massage subject to safety measures), reflection, FREEDOM, shared breakfast and a secret programme. 70 AZN · two days, optional overnight stay. Dress code: white clothing.'][language];
  const concept=rebirth?'<section class="panel retreat-panel"><h2>REBIRTH EXPERIENCE</h2><p>'+rebirthIntro+'</p></section>':panel('concept','<p>WHITE &amp; BLACK EXPERIENCE</p><div class="retreat-experiences">'+
   '<details class="retreat-white"><summary>WHITE EXPERIENCE</summary><p>'+t('white')+'</p>'+conceptImage('white-concept.webp')+'</details>'+
   '<details class="retreat-black"><summary>BLACK EXPERIENCE</summary><p>'+t('black')+'</p>'+conceptImage('black-concept.webp')+'</details></div>');

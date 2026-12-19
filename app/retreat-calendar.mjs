@@ -51,7 +51,7 @@ export function retreatStorage(storage,event) {
 }
 
 export const retreatDateFormat=(lang,withTime=true)=>new Intl.DateTimeFormat(lang,{
- dateStyle:'long',...(withTime?{timeStyle:'short'}:{}),timeZone:'Asia/Baku'
+ ...(lang==='az'?{day:'2-digit',month:'2-digit',year:'numeric',...(withTime?{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}:{})}:{dateStyle:'long',...(withTime?{timeStyle:'short'}:{})}),timeZone:'Asia/Baku'
 });
 
 export function bakuDateInput(value) {
