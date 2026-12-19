@@ -80,8 +80,8 @@ h1 { margin: .55rem 0 .75rem; font: 500 clamp(2.8rem, 9vw, 6.7rem)/.91 Georgia, 
 .practice-gallery-section { padding-block: clamp(2rem, 5vw, 3.5rem); border-bottom: 1px solid var(--line); }
 .practice-gallery-section h2 { margin-bottom: .7rem; }
 .practice-gallery { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(86%, 25rem); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding: .25rem 0 .8rem; scrollbar-color: var(--gold) #152d24; }
-.practice-gallery figure { scroll-snap-align: start; min-width: 0; }
-.practice-gallery img { aspect-ratio: 3 / 2; }
+.practice-gallery figure { scroll-snap-align: start; min-width: 0; align-self: start; }
+.practice-gallery img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 .practice-gallery figcaption { color: #f6f0df; font-weight: 650; }
 .practice-gallery:focus-visible, .gallery-tools button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .gallery-tools { display: flex; gap: .5rem; justify-content: flex-end; margin-top: .6rem; }
