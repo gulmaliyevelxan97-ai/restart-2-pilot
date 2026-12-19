@@ -10,6 +10,14 @@ export const retreatChecklist={
  white:['Подготовил(а) белую одежду','Ağ geyim hazırladım','I packed white clothing'],
  black:['Подготовил(а) чёрную одежду','Qara geyim hazırladım','I packed black clothing']
 };
+export const rebirthChecklist={
+ details:['Подтвердил(а) участие в WhatsApp и уточнил(а) адрес','WhatsApp-da iştirakımı təsdiqlədim və ünvanı dəqiqləşdirdim','I confirmed my attendance on WhatsApp and checked the address'],
+ programme:['Ознакомился(-ась) с форматом ретрита и временем встречи','Retritin formatı və görüş vaxtı ilə tanış oldum','I reviewed the retreat format and arrival time'],
+ white:['Подготовил(а) удобную белую одежду','Rahat ağ geyim hazırladım','I packed comfortable white clothing'],
+ essentials:['Собрал(а) необходимое: воду и личные вещи','Su və şəxsi əşyalarımı hazırladım','I packed water and personal essentials'],
+ overnight:['Решил(а), остаюсь ли на ночь; при необходимости собрал(а) вещи','Gecələyib-gecələməyəcəyimi müəyyən etdim və lazım olan əşyaları hazırladım','I decided whether to stay overnight and packed accordingly'],
+ rules:retreatChecklist.rules
+};
 const copy={
  progress:['Отмечено в чек-листе','Siyahıda qeyd edilib','Checklist completed'],
  title:['Подготовка к ретриту','Retritə hazırlıq','Prepare for the retreat'],
@@ -27,7 +35,7 @@ const index=lang=>Math.max(0,languages.indexOf(lang));
 function normalize(value) {
  const items=Array.isArray(value?.items)?value.items:[];
  return {
-  items:[...Object.keys(retreatChecklist),'clothes','water'].filter(item=>items.includes(item)),
+  items:[...new Set([...Object.keys(retreatChecklist),...Object.keys(rebirthChecklist),'clothes','water'])].filter(item=>items.includes(item)),
   reflection:typeof value?.reflection==='string'?value.reflection.slice(0,reflectionLimit):''
  };
 }
@@ -40,8 +48,8 @@ export function readRetreatPreparation(storage) {
  }
 }
 
-export function retreatChecklistCount(storage) {
- return readRetreatPreparation(storage).items.filter(item=>Object.hasOwn(retreatChecklist,item)).length;
+export function retreatChecklistCount(storage,rebirth=false) {
+ return readRetreatPreparation(storage).items.filter(item=>Object.hasOwn(rebirth?rebirthChecklist:retreatChecklist,item)).length;
 }
 
 export function writeRetreatPreparation(value,storage) {
@@ -56,18 +64,19 @@ export function writeRetreatPreparation(value,storage) {
  }
 }
 
-export function renderRetreatPreparation(lang,esc,storage,reflection=false,labels={}) {
+export function renderRetreatPreparation(lang,esc,storage,reflection=false,labels={},rebirth=false) {
+ const checklist=rebirth?rebirthChecklist:retreatChecklist;
  const current=readRetreatPreparation(storage);
  const language=index(lang);
- const checked=Object.keys(retreatChecklist).filter(item=>current.items.includes(item)).length;
+ const checked=Object.keys(checklist).filter(item=>current.items.includes(item)).length;
  const t=key=>copy[key][language];
- const items=Object.entries(retreatChecklist).map(([key,label])=>'<label class="check"><input type="checkbox" name="'+key+
+ const items=Object.entries(checklist).map(([key,label])=>'<label class="check"><input type="checkbox" name="'+key+
    '"'+(current.items.includes(key)?' checked':'')+'>'+esc(labels?.[key]?.[lang] ?? label[language])+'</label>').join('');
  const form='<form data-preparation-form><label>'+t('prompt')+
   '<textarea name="reflection" rows="4" maxlength="'+reflectionLimit+'">'+esc(current.reflection)+'</textarea></label>'+
   '<button type="submit">'+t('save')+'</button></form>';
  return '<div data-retreat-preparation><p>'+t('private')+'</p>'+
-  (reflection ? form : '<h3>'+t('title')+'</h3><p>'+t('progress')+' <span data-preparation-count>'+checked+'</span> / '+Object.keys(retreatChecklist).length+'</p><div data-preparation-items>'+items+'</div>')+
+  (reflection ? form : '<h3>'+t('title')+'</h3><p>'+t('progress')+' <span data-preparation-count>'+checked+'</span> / '+Object.keys(checklist).length+'</p><div data-preparation-items>'+items+'</div>')+
   '<div class="actions"><button type="button" data-preparation-clear>'+t('clear')+'</button></div>'+
   '<p data-preparation-status role="status"></p></div>';
 }
@@ -87,7 +96,7 @@ export function bindRetreatPreparation(outlet,lang,storage) {
  for (const control of controls) control.onchange=()=>{
   const current=readRetreatPreparation(storage);
   const items=selected();
-  if (!writeRetreatPreparation({...current,items:[...items,...current.items.filter(item=>!Object.hasOwn(retreatChecklist,item))]},storage)) {
+  if (!writeRetreatPreparation({...current,items:[...items,...current.items.filter(item=>!controls.some(control=>control.name===item))]},storage)) {
    control.checked=current.items.includes(control.name);
    show('failed');
    return;

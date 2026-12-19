@@ -74,7 +74,7 @@ const guidedCopy={
  }
 };
 const guidedLabels={
- privacy:['Черновик хранится в этой вкладке.','Qaralama bu tabda saxlanılır.','Your draft stays in this tab.'],
+ privacy:['Ответы остаются в этой вкладке и не отправляются организатору. Закрытие вкладки может удалить черновик.','Cavablar bu tabda qalır və təşkilatçıya göndərilmir. Tab bağlananda qaralama silinə bilər.','Answers stay in this tab and are not sent to the organiser. Closing it may delete the draft.'],
  next:['Далее','İrəli','Next'],
  back:['Назад','Geri','Back'],
  skip:['Пропустить','Keç','Skip'],
@@ -95,6 +95,10 @@ function readGuided(kind,storage) {
  } catch {
   return {answers:guidedCopy[kind].questions.map(()=>''),step:0};
  }
+}
+
+export function retreatGuidedComplete(kind,storage=globalThis.sessionStorage) {
+ return readGuided(kind,storage).step===guidedCopy[kind].questions.length;
 }
 
 export function renderRetreatGuided(lang,kind,esc,storage=globalThis.sessionStorage) {

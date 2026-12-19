@@ -2,7 +2,7 @@ import {novemberRetreat,retreatDateFormat} from './retreat-calendar.mjs';
 import {renderRetreatHeroClock,renderRetreatOfficial,renderRetreatCalendarEvent} from './retreat-official.mjs';
 import {retreatChecklistCount} from './retreat-preparation.mjs';
 import {readRetreatLetter} from './retreat-letter.mjs';
-import {readRetreatIntention} from './retreat-intention.mjs';
+import {readRetreatIntention,retreatGuidedComplete} from './retreat-intention.mjs';
 import {languages} from './state.mjs';
 
 import {renderRetreatOpening} from './retreat-opening.mjs';
@@ -78,6 +78,7 @@ const copy = {
  location:['Место проведения','Keçirildiyi yer','Location'],
  dress:['Дресс-код','Geyim qaydası','Dress code'],
  packing:['Что взять с собой','Özünlə nə götürməli','What to bring'],
+ prepareRebirth:['Что тебя ждёт','Səni nə gözləyir','What to expect'],
  prepare:['Добровольные практики перед ретритом','Retritdən əvvəl könüllü məşqlər','Optional preparation'],
  breathe:['Спокойное дыхание','Sakit nəfəs','Gentle breathing'],
  meditate:['Медитация','Meditasiya','Meditation'],
@@ -112,8 +113,8 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
  const panel=(key,body)=>'<section class="panel retreat-panel"><h2>'+t(key)+'</h2>'+body+'</section>';
  const restricted='<p>'+t('guest')+'</p>';
  const language=Math.max(0,languages.indexOf(lang));
- const prepCount=retreatChecklistCount(storage);
  const rebirth=event?.title==='RESTART RETREAT — REBIRTH EXPERIENCE';
+ const prepCount=retreatChecklistCount(storage,rebirth);
  const programmeLabel=['Что тебя ждёт','Səni nə gözləyir','What to expect'][language];
  const descriptions=[
   ['Место, правила и вещи','Məkan, qaydalar və əşyalar','Venue, guidelines and packing'],
@@ -126,7 +127,7 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
  ];
  const icons=['◈','✓','◇','◷','↔','✉','☀'];
  const saved=['Сохранено','Saxlanılıb','Saved'][language];
- const statuses=[prepCount===6?saved:prepCount?prepCount+' / 6':'', '',readRetreatIntention(session)?saved:'',
+ const statuses=[prepCount===6?saved:prepCount?prepCount+' / 6':'', '',(readRetreatIntention(session)||retreatGuidedComplete('intention',session))?saved:'',
   '', '',readRetreatLetter(storage).text?saved:'',''];
  const returnUpcoming=event?.id===novemberRetreat && !section?'<p><a href="?#retreat">'+['К предстоящему ретриту','Növbəti retritə keç','Go to the upcoming retreat'][language]+'</a></p>':'';
  const historyLink=history.length && !section?'<section class="panel"><h2>'+['История ретритов','Retritlərin tarixçəsi','Retreat history'][language]+'</h2>'+
@@ -142,7 +143,7 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
  const practiceGallery='<div class="retreat-practice-gallery" data-no-swipe tabindex="0" role="region" aria-label="'+t('practiceGallery')+'">'+
   [['group-yoga.webp','practiceYoga'],['group-meditation.webp','practiceMeditation'],['practice-sound.webp','practiceSound'],['practice-tea.webp','practiceTea']].map(([file,label])=>'<figure>'+photo(file,label)+'<figcaption>'+t(label)+'</figcaption></figure>').join('')+'</div><p class="muted">'+t('practiceNote')+'</p>';
  const conceptImage=file=>'<figure>'+photo(file,'illustration')+'<figcaption>'+t('illustration')+'</figcaption></figure>';
- const flow=panel('preparation','<ol class="retreat-stages"><li><a href="https://gulmaliyevelxan97-ai.github.io/restart-2-pilot/participants/">'+t('registration')+'</a></li>'+
+ const flow=rebirth?panel('preparation','<p>'+['Подготовься спокойно, в своём темпе. Все эти шаги доступны без регистрации. Личные практики — по желанию.','Öz ritmində, tələsmədən hazırlaş. Bütün bu addımlar qeydiyyatsız açıqdır. Şəxsi praktikalar könüllüdür.','Prepare at your own pace. These steps are open without registration. Personal practices are optional.'][language]+'</p><div class="actions">'+link('retreat/programme','prepareRebirth')+link('retreat/intention','myIntention')+link('retreat/opening','meditation')+'</div>'):panel('preparation','<ol class="retreat-stages"><li><a href="https://gulmaliyevelxan97-ai.github.io/restart-2-pilot/participants/">'+t('registration')+'</a></li>'+
   ['readiness','currentState','selfDiscovery'].map(key=>'<li>'+(signedIn?'<a href="#retreat-forms">'+t(key)+'</a>':t(key)+
   '<small class="retreat-stage-status">'+t('assignmentPending')+'</small>')+'</li>').join('')+
   '<li><a href="#retreat/opening">'+t('meditation')+'</a></li>'+
@@ -159,11 +160,11 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
   programme:()=>details({programme:true})+(signedIn?panel('programme',link('retreat-programme','programme')):'')+concept,
   opening:()=>panel('opening',(event?.id===novemberRetreat?'<div class="retreat-villa-gallery">'+photo('villa.webp','villa')+photo('villa-pool.webp','pool')+photo('villa-lounge.webp','lounge')+'</div>':practiceGallery)+
     details({summaryOnly:true})+
-    (signedIn?'<div id="retreat-event-details-outlet"></div>':'<p>'+['Адрес организатор сообщит после подтверждения участия в WhatsApp.','Ünvanı təşkilatçı iştirak WhatsApp vasitəsilə təsdiqləndikdən sonra bildirəcək.','The organizer will share the address after attendance is confirmed on WhatsApp.'][language]+'</p>'))+attire+panel('packing','<p>'+(rebirth?['Личные вещи для ночёвки, если планируешь остаться.','Gecələməyi planlaşdırırsansa, şəxsi əşyalarını götür.','Bring personal items if you plan to stay overnight.'][language]:t('packingNote'))+'</p>')+panel('rules','<ul class="retreat-rules">'+['presence','principles','support'].map((key,i)=>
+    (signedIn?'<div id="retreat-event-details-outlet"></div>':'<p>'+['Адрес организатор сообщит после подтверждения участия в WhatsApp.','Ünvanı təşkilatçı iştirak WhatsApp vasitəsilə təsdiqləndikdən sonra bildirəcək.','The organizer will share the address after attendance is confirmed on WhatsApp.'][language]+'</p>'))+attire+panel('packing','<p>'+(rebirth?['Вода, удобная белая одежда, тёплая кофта и личные вещи. Если планируешь остаться, возьми принадлежности для ночёвки.','Su, rahat ağ geyim, isti üst geyim və şəxsi əşyalar. Gecələyəcəksənsə, bunun üçün lazım olan əşyaları da götür.','Bring water, comfortable white clothing, a warm layer and personal essentials. Pack overnight items if you plan to stay.'][language]:t('packingNote'))+'</p>')+panel('rules','<ul class="retreat-rules">'+['presence','principles','support'].map((key,i)=>
      '<li><span aria-hidden="true">'+['◇','✓','↔'][i]+'</span>'+t(key)+'</li>').join('')+'</ul>')+
     '<section id="retreat-checklist" class="panel retreat-panel"><h2>'+t('checklist')+'</h2>'+preparation+'</section>'+renderRetreatOpening(lang),
-  preparation:()=>flow+
-    panel('prepare','<div class="actions">'+link('retreat/opening','opening')+link('practice/breathing','breathe')+link('practice/meditation','meditate')+'</div>'),
+  preparation:()=>flow+(rebirth?panel('checklist',preparation):
+    panel('prepare','<div class="actions">'+link('retreat/opening','opening')+link('practice/breathing','breathe')+link('practice/meditation','meditate')+'</div>')),
   intention:()=>intention+(signedIn?panel('intention',link('retreat-forms','intention')):''),
   mentor:()=>panel('mentor',signedIn?'<div class="actions">'+link('retreat-tasks','tasks')+link('retreat-connect','connect')+'</div>':restricted+'<a class="button" href="https://gulmaliyevelxan97-ai.github.io/restart-2-pilot/participants/">'+['Личный кабинет (по желанию)','Şəxsi kabinet (istəyə bağlı)','Personal account (optional)'][language]+'</a>'),
   letter:()=>letter,
@@ -174,7 +175,7 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
  return '<a class="link" href="#today">'+t('back')+'</a>'+back+'<header class="retreat-feature retreat-hero retreat-hero--edition">'+
   '<h1>RESTART RETREAT</h1><p class="retreat-edition">'+(event && esc && event.title!=='RESTART RETREAT — WHITE & BLACK EXPERIENCE'?esc(event.title.replace(/^RESTART RETREAT\s*[—–-]\s*/,'')):'WHITE &amp; BLACK EXPERIENCE')+'</p><span class="eyebrow">BODY · MIND · SPIRIT</span>'+
   (section?'':(event || !esc?renderRetreatHeroClock(lang,now,event):'')+'<figure class="retreat-hero-figure"><img class="retreat-photo retreat-cover" src="'+media+heroImage+'" alt="" width="1536" height="1024" fetchpriority="high" decoding="async"><figcaption>'+t('atmosphere')+'</figcaption></figure>'+
-   details({summaryOnly:true})+'<div class="retreat-primary">'+link('retreat/opening','opening')+'</div>'+
+   details({summaryOnly:true})+'<div class="retreat-primary">'+(rebirth?link('retreat/preparation','preparation'):link('retreat/opening','opening'))+'</div>'+
    '<div class="retreat-check-progress"><label for="retreat-home-progress">'+t('checklist')+' · '+prepCount+' / 6</label>'+
    '<progress id="retreat-home-progress" value="'+prepCount+'" max="6"></progress></div>')+'</header>'+
   nav+content[retreatSection(section)]()+historyLink+returnUpcoming;

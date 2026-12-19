@@ -443,7 +443,7 @@ const retreat = section => {
   section,event,esc,storage,session,
   history:retreatCalendar.filter(row=>row.id!==event?.id && calendarPhase(row)==='ended'),
   letter: section==='letter' ? renderRetreatLetter(lang(),esc,storage) : '',
-  preparation: section==='opening' ? renderRetreatPreparation(lang(),esc,storage) : '',
+  preparation: (section==='opening' || (section==='preparation' && event?.title==='RESTART RETREAT — REBIRTH EXPERIENCE')) ? renderRetreatPreparation(lang(),esc,storage,false,{},event?.title==='RESTART RETREAT — REBIRTH EXPERIENCE') : '',
   reflection: section==='after' ? renderRetreatGuided(lang(),'reflection',esc,session)+renderRetreatPreparation(lang(),esc,storage,true) : '',
   signedIn: Boolean(cloud?.user && !cloud.user.is_anonymous),
   intention: section==='intention' ? renderRetreatGuided(lang(),'intention',esc,session)+(!cloud?.user && readRetreatIntention(session)?renderRetreatIntention(lang(),readRetreatIntention(session),esc):'') : ''
