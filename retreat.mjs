@@ -1,4 +1,4 @@
-import {applySiteLanguage} from './retreat-copy.mjs?v=2026.12.19.3';
+import {applySiteLanguage} from './retreat-copy.mjs?v=2026.12.19.5';
 import {calendarPhase, loadRetreatCalendar, retreatDateFormat} from './app/retreat-calendar.mjs';
 import {bindRetreatOfficial, renderRetreatHeroClock} from './app/retreat-official.mjs';
 
@@ -48,7 +48,7 @@ function renderCalendar(events) {
   element('hero-facts').hidden = !isWhiteEdition;
   element('programme-note').hidden = !isWhiteEdition;
   element('edition-dress').hidden = !isWhiteEdition;
-  element('programme-link').hidden = !upcoming || upcoming === announcedEdition;
+  element('programme-link').hidden = !upcoming || upcoming === announcedEdition || isWhiteEdition;
   element('edition-label').textContent = upcoming?.title.replace(/^RESTART RETREAT\s*[—–-]\s*/i, '') ?? 'RESTART RETREAT';
   if (upcoming) {
     element('next-date').textContent = formatRange(upcoming) + ' · ' + ui.baku;

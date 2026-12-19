@@ -158,6 +158,6 @@ export function renderRetreatCalendarEvent(lang,event,{programme=false}={}) {
  return '<section class="panel"><h2>'+heading+'</h2>'+prelim+
   '<dl>'+rows.map(([key,label])=>'<dt>'+label+'</dt><dd>'+date.format(new Date(event[key]))+'</dd>').join('')+'</dl>'+
   '<small>'+copy.timeZone[index]+'</small>'+
-  (programme?'<p>'+['Опубликованная программа доступна в кабинете участника.','Dərc edilmiş proqram iştirakçı kabinetindədir.','The published programme is available in the participant account.'][index]+'</p><a class="button" href="https://gulmaliyevelxan97-ai.github.io/restart-2-pilot/participants/">'+['Кабинет участника','İştirakçı kabineti','Participant account'][index]+'</a>':'')+
+  (programme && event.title==='RESTART RETREAT — REBIRTH EXPERIENCE'?'<p>'+['Порядок практик остаётся сюрпризом.','Praktikaların ardıcıllığı sürpriz olaraq qalır.','The order of practices remains a surprise.'][index]+'</p>':programme?'<p>'+['Опубликованная программа доступна в кабинете участника.','Dərc edilmiş proqram iştirakçı kabinetindədir.','The published programme is available in the participant account.'][index]+'</p><a class="button" href="https://gulmaliyevelxan97-ai.github.io/restart-2-pilot/participants/">'+['Кабинет участника','İştirakçı kabineti','Participant account'][index]+'</a>':'')+
   '</section>';
 }
