@@ -88,3 +88,10 @@ h1 { margin: .55rem 0 .75rem; font: 500 clamp(2.8rem, 9vw, 6.7rem)/.91 Georgia, 
 .gallery-tools[hidden] { display: none; }
 .gallery-tools button { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: #152d24; color: var(--gold); font-size: 1.3rem; cursor: pointer; }
 .gallery-tools button:disabled { opacity: .35; cursor: default; }
+
+[hidden] { display:none !important; }
+.language-switch select { color:#f6f0df; background:#152d24; border:1px solid var(--line); border-radius:.5rem; padding:.5rem; min-height:44px; font:inherit; }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.event-facts { color:var(--gold); font-weight:650; }
+.event-details { display:grid; grid-template-columns: 1fr; margin-block:1rem 0; gap:.2rem; }
+.event-details dt { color:var(--muted); font-size:.85rem; margin-top:.55rem; } .event-details dd { margin:0; font-weight:650; }

@@ -145,10 +145,12 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
   '<small class="retreat-stage-status">'+t('assignmentPending')+'</small>')+'</li>').join('')+
   '<li><a href="#retreat/opening">'+t('meditation')+'</a></li>'+
   '<li><a href="#retreat/intention">'+t('myIntention')+'</a></li><li><a href="#retreat/opening">'+t('checklist')+'</a></li></ol><p>'+t('formsAccess')+'</p>');
- const concept=panel('concept','<p>WHITE &amp; BLACK EXPERIENCE</p><div class="retreat-experiences">'+
+ const rebirth=event?.title==='RESTART RETREAT — REBIRTH EXPERIENCE';
+ const rebirthIntro=['Заверши год осознанно и сформируй намерение на новый. Йога, медитация, звукотерапия и чайная церемония. 70 AZN · два дня, ночёвка по желанию.','İli şüurlu şəkildə yekunlaşdır və yeni il üçün niyyətini müəyyən et. Yoqa, meditasiya, səs terapiyası və çay mərasimi. 70 AZN · iki gün, gecələmək istəyə bağlıdır.','Close the year mindfully and set an intention for the new one. Yoga, meditation, sound therapy and tea ceremony. 70 AZN · two days, optional overnight stay.'][language];
+ const concept=rebirth?'<section class="panel retreat-panel"><h2>REBIRTH EXPERIENCE</h2><p>'+rebirthIntro+'</p></section>':panel('concept','<p>WHITE &amp; BLACK EXPERIENCE</p><div class="retreat-experiences">'+
   '<details class="retreat-white"><summary>WHITE EXPERIENCE</summary><p>'+t('white')+'</p>'+conceptImage('white-concept.webp')+'</details>'+
   '<details class="retreat-black"><summary>BLACK EXPERIENCE</summary><p>'+t('black')+'</p>'+conceptImage('black-concept.webp')+'</details></div>');
- const attire=panel('dress','<div class="retreat-experiences"><article class="retreat-white"><h3>WHITE EXPERIENCE</h3><p>'+
+ const attire=rebirth?panel('dress','<p>'+['Удобная белая одежда. Второй комплект не нужен.','Rahat ağ geyim. İkinci geyim dəsti lazım deyil.','Comfortable white clothing. No second outfit needed.'][language]+'</p>'):panel('dress','<div class="retreat-experiences"><article class="retreat-white"><h3>WHITE EXPERIENCE</h3><p>'+
   t('whiteAttire')+'</p>'+conceptImage('white-concept.webp')+'</article><article class="retreat-black"><h3>BLACK EXPERIENCE</h3><p>'+
   t('blackAttire')+'</p>'+conceptImage('black-concept.webp')+'</article></div>');
  const content={
@@ -156,7 +158,7 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
   programme:()=>details({programme:true})+(signedIn?panel('programme',link('retreat-programme','programme')):'')+concept,
   opening:()=>panel('opening',(event?.id===novemberRetreat?'<div class="retreat-villa-gallery">'+photo('villa.webp','villa')+photo('villa-pool.webp','pool')+photo('villa-lounge.webp','lounge')+'</div>':practiceGallery)+
     details({summaryOnly:true})+
-    (signedIn?'<div id="retreat-event-details-outlet"></div>':'<p>'+['Маршрут доступен в кабинете после одобрения заявки.','Marşrut müraciət təsdiqləndikdən sonra kabinetdə görünür.','Directions appear in your account after approval.'][language]+'</p>'))+attire+panel('packing','<p>'+t('packingNote')+'</p>')+panel('rules','<ul class="retreat-rules">'+['presence','principles','support'].map((key,i)=>
+    (signedIn?'<div id="retreat-event-details-outlet"></div>':'<p>'+['Маршрут доступен в кабинете после одобрения заявки.','Marşrut müraciət təsdiqləndikdən sonra kabinetdə görünür.','Directions appear in your account after approval.'][language]+'</p>'))+attire+panel('packing','<p>'+(rebirth?['Личные вещи для ночёвки, если планируешь остаться.','Gecələməyi planlaşdırırsansa, şəxsi əşyalarını götür.','Bring personal items if you plan to stay overnight.'][language]:t('packingNote'))+'</p>')+panel('rules','<ul class="retreat-rules">'+['presence','principles','support'].map((key,i)=>
      '<li><span aria-hidden="true">'+['◇','✓','↔'][i]+'</span>'+t(key)+'</li>').join('')+'</ul>')+
     '<section id="retreat-checklist" class="panel retreat-panel"><h2>'+t('checklist')+'</h2>'+preparation+'</section>'+renderRetreatOpening(lang),
   preparation:()=>flow+
@@ -169,7 +171,7 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
     (signedIn?'<div class="actions">'+link('retreat-forms','intention')+link('retreat-connect','connect')+'</div>':'')+'<p>'+t('closing')+'</p>')
  };
  return '<a class="link" href="#today">'+t('back')+'</a>'+back+'<header class="retreat-feature retreat-hero retreat-hero--edition">'+
-  '<h1>RESTART RETREAT</h1><p class="retreat-edition">'+(event && esc && event.title!=='RESTART RETREAT — WHITE & BLACK EXPERIENCE'?esc(event.title):'WHITE &amp; BLACK EXPERIENCE')+'</p><span class="eyebrow">BODY · MIND · SPIRIT</span>'+
+  '<h1>RESTART RETREAT</h1><p class="retreat-edition">'+(event && esc && event.title!=='RESTART RETREAT — WHITE & BLACK EXPERIENCE'?esc(event.title.replace(/^RESTART RETREAT\s*[—–-]\s*/,'')):'WHITE &amp; BLACK EXPERIENCE')+'</p><span class="eyebrow">BODY · MIND · SPIRIT</span>'+
   (section?'':(event || !esc?renderRetreatHeroClock(lang,now,event):'')+'<figure class="retreat-hero-figure"><img class="retreat-photo retreat-cover" src="'+media+heroImage+'" alt="" width="1536" height="1024" fetchpriority="high" decoding="async"><figcaption>'+t('atmosphere')+'</figcaption></figure>'+
    details({summaryOnly:true})+'<div class="retreat-primary">'+link('retreat/opening','opening')+'</div>'+
    '<div class="retreat-check-progress"><label for="retreat-home-progress">'+t('checklist')+' · '+prepCount+' / 6</label>'+

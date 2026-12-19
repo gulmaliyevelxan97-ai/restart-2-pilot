@@ -36,18 +36,18 @@ const notice=message=>{
 
 // The public announcement is informational, never a cohort or an invitation.
 const announcedEdition = {
- title:'RESTART RETREAT — WHITE EXPERIENCE', arrives_at:'2026-12-12T14:00:00+04:00',
- starts_at:'2026-12-12T16:00:00+04:00', ends_at:'2026-12-13T12:00:00+04:00', preliminary:false
+ title:'RESTART RETREAT — REBIRTH EXPERIENCE', arrives_at:'2026-12-26T14:00:00+04:00',
+ starts_at:'2026-12-26T16:00:00+04:00', ends_at:'2026-12-27T12:00:00+04:00', preliminary:false
 };
 const announcementOnly={ru:'Личные приглашения на этот ретрит организатор отправит отдельно.',az:'Bu görüş üçün şəxsi dəvətləri təşkilatçı ayrıca göndərəcək.',en:'The organizer will send personal invitations for this retreat separately.'};
 const previewCopy={
- ru:['Что вас ждёт','Йога, медитация и дыхательные практики. В практиках можно участвовать в своём темпе.','Наденьте удобную белую одежду или возьмите её с собой. Второй комплект не нужен.','Этот раздел открыт без регистрации. Для личного кабинета нужна персональная ссылка доступа.'],
- az:['Sizi nə gözləyir?','Yoqa, meditasiya və nəfəs məşqləri. Hər kəs məşqlərə öz tempində qoşula bilər.','Rahat ağ geyimdə gəlin və ya onu özünüzlə gətirin. İkinci dəst lazım deyil.','Bu bölməyə qeydiyyatsız baxa bilərsiniz. Şəxsi kabinetə giriş üçün fərdi keçid lazımdır.'],
- en:['What to expect','Yoga, meditation and breathing practices. You can take part at your own pace.','Wear comfortable white clothing or bring it with you. No second outfit is needed.','You can read this section without registering. A personal access link is required for the participant account.']
+ ru:['Что вас ждёт','Йога, медитация, шавасана, звукотерапия, чайная церемония и рефлексия года. Стоимость — 70 AZN. Два дня, ночёвка по желанию.','Наденьте удобную белую одежду или возьмите её с собой. Второй комплект не нужен.','Этот раздел открыт без регистрации. Для личного кабинета нужна персональная ссылка доступа.'],
+ az:['Sizi nə gözləyir?','Yoqa, meditasiya, şavasana, səs terapiyası, çay mərasimi və ilin yekunlarına nəzər. Qiymət — 70 AZN. İki gün, gecələmək istəyə bağlıdır.','Rahat ağ geyimdə gəlin və ya onu özünüzlə gətirin. İkinci dəst lazım deyil.','Bu bölməyə qeydiyyatsız baxa bilərsiniz. Şəxsi kabinetə giriş üçün fərdi keçid lazımdır.'],
+ en:['What to expect','Yoga, meditation, shavasana, sound therapy, tea ceremony and year-end reflection. Price: 70 AZN. Two days, overnight stay optional.','Wear comfortable white clothing or bring it with you. No second outfit is needed.','You can read this section without registering. A personal access link is required for the participant account.']
 };
 function renderPublicPreview(event, phase){
  const preview=el('retreat-preview');
- preview.hidden=!event || phase==='ended' || Date.parse(event.starts_at)!==Date.parse(announcedEdition.starts_at);
+ preview.hidden=!event || phase==='ended' || (Date.parse(event.starts_at)!==Date.parse(announcedEdition.starts_at) || event.title!==announcedEdition.title);
  if(preview.hidden) return;
  ['preview-title','preview-practice','preview-dress','preview-access'].forEach((id,i)=>{
   el(id).textContent=previewCopy[language][i];

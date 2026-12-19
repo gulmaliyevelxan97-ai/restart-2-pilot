@@ -1,17 +1,20 @@
+import {applySiteLanguage} from './retreat-copy.mjs?v=2026.12.19.3';
 import {calendarPhase, loadRetreatCalendar, retreatDateFormat} from './app/retreat-calendar.mjs';
 import {bindRetreatOfficial, renderRetreatHeroClock} from './app/retreat-official.mjs';
 
 // Confirmed public details until the founder publishes the matching account event.
 const announcedEdition = {
-  title: 'RESTART RETREAT — WHITE EXPERIENCE',
-  arrives_at: '2026-12-12T14:00:00+04:00',
-  starts_at: '2026-12-12T16:00:00+04:00',
-  ends_at: '2026-12-13T12:00:00+04:00',
+  title: 'RESTART RETREAT — REBIRTH EXPERIENCE',
+  arrives_at: '2026-12-26T14:00:00+04:00',
+  starts_at: '2026-12-26T16:00:00+04:00',
+  ends_at: '2026-12-27T12:00:00+04:00',
   preliminary: false
 };
 
-const date = retreatDateFormat('ru', false);
-const dateTime = retreatDateFormat('ru');
+const language = ['ru','az','en'].includes(new URL(location.href).searchParams.get('lang')) ? new URL(location.href).searchParams.get('lang') : 'ru';
+const ui = applySiteLanguage(language);
+const date = retreatDateFormat(language, false);
+const dateTime = retreatDateFormat(language);
 const element = id => document.getElementById(id);
 const formatRange = event => date.formatRange(new Date(event.starts_at), new Date(event.ends_at));
 
@@ -21,9 +24,9 @@ function showCountdown(event) {
     outlet.hidden = true;
     return;
   }
-  outlet.innerHTML = renderRetreatHeroClock('ru', new Date(), event);
+  outlet.innerHTML = renderRetreatHeroClock(language, new Date(), event);
   outlet.hidden = false;
-  const dispose = bindRetreatOfficial(outlet, 'ru', event);
+  const dispose = bindRetreatOfficial(outlet, language, event);
   // Keep the link produced when the countdown ends pointed at the retreat app.
   const clock = new MutationObserver(() => {
     const link = outlet.querySelector('a[href="#retreat/after"]');
@@ -40,27 +43,31 @@ function showCountdown(event) {
 function renderCalendar(events) {
   const upcoming = events.find(event => calendarPhase(event) !== 'ended')
     ?? (calendarPhase(announcedEdition) !== 'ended' ? announcedEdition : undefined);
-  const isWhiteEdition = upcoming && Date.parse(upcoming.starts_at) === Date.parse(announcedEdition.starts_at);
+  const isWhiteEdition = upcoming && Date.parse(upcoming.starts_at) === Date.parse(announcedEdition.starts_at) && upcoming.title === announcedEdition.title;
+  element('rebirth-info').hidden = !isWhiteEdition;
+  element('hero-facts').hidden = !isWhiteEdition;
+  element('programme-note').hidden = !isWhiteEdition;
   element('edition-dress').hidden = !isWhiteEdition;
   element('programme-link').hidden = !upcoming || upcoming === announcedEdition;
   element('edition-label').textContent = upcoming?.title.replace(/^RESTART RETREAT\s*[—–-]\s*/i, '') ?? 'RESTART RETREAT';
   if (upcoming) {
-    element('next-date').textContent = formatRange(upcoming) + ' · время Баку';
+    element('next-date').textContent = formatRange(upcoming) + ' · ' + ui.baku;
+    element('next-title').hidden = false;
     element('next-title').textContent = upcoming.title;
     element('schedule').textContent = [
-      'Прибытие — ' + dateTime.format(new Date(upcoming.arrives_at)),
-      'Открытие — ' + dateTime.format(new Date(upcoming.starts_at)),
-      'Выезд — ' + dateTime.format(new Date(upcoming.ends_at))
+      ui.arrival + ' — ' + dateTime.format(new Date(upcoming.arrives_at)),
+      ui.opening + ' — ' + dateTime.format(new Date(upcoming.starts_at)),
+      ui.departure + ' — ' + dateTime.format(new Date(upcoming.ends_at))
     ].join('\n');
-    element('schedule-status').textContent = upcoming.preliminary ? 'Время предварительное. Часовой пояс — Баку.' : 'Время Баку.';
+    element('schedule-status').textContent = upcoming.preliminary ? ui.preliminary : ui.baku;
     element('registration-status').textContent = upcoming.registration_open
-      ? 'Регистрация открыта для приглашённых.'
-      : 'Личные приглашения организатор отправляет отдельно.';
+      ? ui.open
+      : ui.invite;
     showCountdown(upcoming);
   } else {
-    element('next-date').textContent = 'Следующая дата уточняется';
+    element('next-date').textContent = ui.pending;
     element('next-title').hidden = true;
-    element('schedule').textContent = 'Следующая дата уточняется.';
+    element('schedule').textContent = ui.pending;
   }
 
   const past = events.filter(event => calendarPhase(event) === 'ended').reverse();
