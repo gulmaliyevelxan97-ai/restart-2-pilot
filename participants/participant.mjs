@@ -22,6 +22,7 @@ el('participant-language').onchange=()=>{
  language=el('participant-language').value;
  translateParticipant(language);
  renderEventHeader();
+ renderMentorInviteCopy();
  if(!el('account').hidden){
   void auth.updateUser({data:{restart_language:language}});
   void refreshAccess(++accessRevision);
@@ -162,6 +163,42 @@ el('google').onclick=async()=>{
   button.disabled=false;
  }
 };
+
+let mentorInviteEvent=null;
+const mentorInviteCopy={
+ ru:['Приглашения','Укажите email участника. Ссылка действительна только для этого адреса.','Создать приглашение','Персональная ссылка','Скопировать ссылку','Приглашение готово. Отправьте его только этому участнику.','Не удалось создать приглашение. Проверьте адрес и доступ.','Ссылка скопирована.','Выделите ссылку и скопируйте её вручную.','Вы вошли как организатор. Создавайте личные приглашения выше.'],
+ az:['Dəvətlər','İştirakçının e-poçt ünvanını daxil edin. Keçid yalnız həmin ünvan üçün etibarlıdır.','Dəvət yarat','Şəxsi keçid','Keçidi kopyala','Dəvət hazırdır. Yalnız həmin iştirakçıya göndərin.','Dəvət yaradılmadı. Ünvanı və giriş hüququnu yoxlayın.','Keçid kopyalandı.','Keçidi seçib əl ilə kopyalayın.','Təşkilatçı kimi daxil olmusunuz. Yuxarıda şəxsi dəvətlər yaradın.'],
+ en:['Invitations','Enter the participant email. The link is valid only for this email address.','Create invitation','Personal link','Copy link','Invitation is ready. Send it only to this participant.','Could not create the invitation. Check the email and access.','Link copied.','Select and copy the link manually.','You are signed in as organizer. Create personal invitations above.']
+};
+function renderMentorInviteCopy(){
+ const labels=mentorInviteCopy[language]||mentorInviteCopy.ru;
+ el('mentor-invite-title').textContent=labels[0]+(mentorInviteEvent?' · '+mentorInviteEvent.title:'');
+ el('mentor-invite-description').textContent=labels[1];el('mentor-invite-create').textContent=labels[2];el('mentor-invite-link-label').textContent=labels[3];el('mentor-invite-copy').textContent=labels[4];
+}
+function resetMentorInvite(){
+ mentorInviteEvent=null;el('mentor-invitations').hidden=true;el('mentor-invite-result').hidden=true;el('mentor-invite-link').value='';el('mentor-invite-status').textContent='';el('mentor-invite-form').reset();
+}
+el('mentor-invite-form').addEventListener('submit',async e=>{
+ e.preventDefault();const current=mentorInviteEvent;if(!current)return;
+ const label=mentorInviteCopy[language]||mentorInviteCopy.ru;
+ const button=el('mentor-invite-create');const form=e.currentTarget;const email=form.elements.email.value.trim().toLowerCase();
+ button.disabled=true;el('mentor-invite-result').hidden=true;el('mentor-invite-link').value='';el('mentor-invite-status').textContent='';
+ try{
+  const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
+  const {error}=await client.rpc('restart_issue_retreat_invitation',{p_id:current.id,p_email:email,p_token:token});
+  if(error)throw error;if(mentorInviteEvent?.id!==current.id || el('account').hidden)return;
+  const url=new URL('./',location.href);url.search='';url.hash='invite='+token;
+  el('mentor-invite-link').value=url.href;el('mentor-invite-result').hidden=false;el('mentor-invite-status').textContent=label[5];form.reset();
+ }catch{if(mentorInviteEvent?.id===current.id)el('mentor-invite-status').textContent=label[6];}
+ finally{button.disabled=false;}
+});
+el('mentor-invite-copy').onclick=async()=>{
+ const link=el('mentor-invite-link');if(!link.value||!mentorInviteEvent)return;
+ const copy=mentorInviteCopy[language]||mentorInviteCopy.ru;
+ try{await navigator.clipboard.writeText(link.value);el('mentor-invite-status').textContent=copy[7];}
+ catch{link.focus();link.select();el('mentor-invite-status').textContent=copy[8];}
+};
+
 let accessRevision=0;
 function show(mode){
  for(const id of ['gate','login','recover','recovery-code','password','account']){
@@ -169,7 +206,7 @@ function show(mode){
  }
  el('resend-confirmation').hidden=true;
  el('participant-nav').hidden=mode!=='account';
- if(mode!=='account') void push.sync(null);
+ if(mode!=='account'){resetMentorInvite();void push.sync(null);}
  el('register').hidden=mode!=='login'||!pendingInvitation;
  el('gate').hidden=mode!=='login'||Boolean(pendingInvitation);
  el('google').hidden=mode!=='login'||el('google').dataset.available!=='true';
@@ -205,12 +242,19 @@ async function refreshAccess(revision){
    invitationRejected=Boolean(error);
    if(!error) forgetInvitation();
   }
-  const membership=await client.from('restart_retreat_members').select('cohort_id').eq('user_id',user).eq('role','participant');
+  const membership=await client.from('restart_retreat_members').select('cohort_id,role').eq('user_id',user);
   if(revision!==accessRevision) return;
   if(membership.error) throw new Error('Access check failed');
-  const cohorts=membership.data.map(row=>row.cohort_id);
+  const cohorts=membership.data.filter(row=>row.role==='participant').map(row=>row.cohort_id);
+  const mentorEvents=await calendarPromise;
+  if(revision!==accessRevision)return;
+  const upcomingMentor=currentRetreat(mentorEvents);
+  const mentorAllowed=upcomingMentor && calendarPhase(upcomingMentor)!=='ended' && membership.data.some(row=>row.role==='mentor' && row.cohort_id===upcomingMentor.id);
+  if(mentorAllowed){mentorInviteEvent=upcomingMentor;renderMentorInviteCopy();el('mentor-invitations').hidden=false;}
+  else resetMentorInvite();
   const invitationProblem='Приглашение не принято. Если вы вошли с другим email, выйдите и снова откройте свою личную ссылку. Если адрес совпадает, попросите организатора проверить срок действия ссылки.';
   if(!cohorts.length){
+   if(mentorAllowed){target.textContent=(mentorInviteCopy[language]||mentorInviteCopy.ru)[9];return;}
    target.textContent=localize(invitationRejected?invitationProblem:
     'Откройте личную ссылку-приглашение в этом браузере. Доступ к программе откроется автоматически после входа.',language);
    return;
