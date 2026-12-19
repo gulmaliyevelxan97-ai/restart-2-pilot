@@ -113,7 +113,7 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
  const panel=(key,body)=>'<section class="panel retreat-panel"><h2>'+t(key)+'</h2>'+body+'</section>';
  const restricted='<p>'+t('guest')+'</p>';
  const language=Math.max(0,languages.indexOf(lang));
- if (!event && esc) return '<a class="link" href="#today">'+t('back')+'</a><section class="panel"><h1>RESTART RETREAT</h1><p role="status">'+['Загружается информация о ретрите. Если она не появилась, обнови страницу.','Retrit haqqında məlumat yüklənir. Məlumat görünməsə, səhifəni yenilə.','Loading retreat information. Refresh the page if it does not appear.'][language]+'</p></section>';
+ if (!event && esc) return '<section class="panel"><h1>RESTART RETREAT</h1><p role="status">'+['Загружается информация о ретрите. Если она не появилась, обнови страницу.','Retrit haqqında məlumat yüklənir. Məlumat görünməsə, səhifəni yenilə.','Loading retreat information. Refresh the page if it does not appear.'][language]+'</p></section>';
  const rebirth=event?.title==='RESTART RETREAT — REBIRTH EXPERIENCE';
  const prepCount=retreatChecklistCount(storage,rebirth);
  const programmeLabel=['Что тебя ждёт','Səni nə gözləyir','What to expect'][language];
@@ -201,7 +201,7 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
    panel('after','<p>'+t('followup')+'</p>'+link('retreat/intention','myIntention')+link('retreat/letter','letter')+'<div class="retreat-next-step"><h3>'+t('nextStep')+'</h3><div class="actions">'+link('journal','journal')+link('practice/meditation','meditate')+'</div></div>'+
     (signedIn?'<div class="actions">'+link('retreat-forms','intention')+link('retreat-connect','connect')+'</div>':'')+'<p>'+t('closing')+'</p>')
  };
- return '<a class="link" href="#today">'+t('back')+'</a>'+back+'<header class="retreat-feature retreat-hero retreat-hero--edition">'+
+ return back+'<header class="retreat-feature retreat-hero retreat-hero--edition">'+
   '<h1>RESTART RETREAT</h1><p class="retreat-edition">'+(event && esc && event.title!=='RESTART RETREAT — WHITE & BLACK EXPERIENCE'?esc(event.title.replace(/^RESTART RETREAT\s*[—–-]\s*/,'')):'WHITE &amp; BLACK EXPERIENCE')+'</p><span class="eyebrow">BODY · MIND · SPIRIT</span>'+
   (section?'':(rebirth?'<p class="rebirth-lead">'+rebirthLead+'</p><p class="rebirth-date">'+rebirthDates+'</p><p class="rebirth-facts">'+rebirthFacts+'</p>'+primary:'')+(event || !esc?renderRetreatHeroClock(lang,now,event):'')+'<figure class="retreat-hero-figure"><img class="retreat-photo retreat-cover" src="'+media+heroImage+'" alt="" width="1536" height="1024" fetchpriority="high" decoding="async"><figcaption>'+t('atmosphere')+'</figcaption></figure>'+
    details({summaryOnly:true})+(rebirth?'':primary)+

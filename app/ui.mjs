@@ -55,7 +55,7 @@ $('#skip-to-content').addEventListener('click',()=>{
  screen.focus();
  screen.scrollIntoView({block:'start'});
 });
-const tabs = ['today', 'practices', 'academy', 'path', 'profile'];
+const tabs = ['retreat', 'practices', 'academy', 'path', 'profile'];
 const icons = {
  today:'M3 10l9-7 9 7v10H3z M9 20v-6h6v6', practices:'M4 16c5-8 11-8 16 0 M8 17c2-4 6-4 8 0 M12 4v2 M5 7l1.5 1.5 M19 7l-1.5 1.5',
  academy:'M12 6c-3-2-6-3-9-2v15c3-1 6 0 9 2 3-2 6-3 9-2V4c-3-1-6 0-9 2v15',
@@ -77,6 +77,7 @@ const lang = () => languages.includes(state().lang) ? state().lang : 'ru';
 const tr = triple => triple[languages.indexOf(lang())];
 const mobileStrings = {
  retreat:['RESTART RETREAT','RESTART RETREAT','RESTART RETREAT'],
+ retreatTab:['Ретрит','Retrit','Retreat'],
  'retreat-mentor':retreatControlTitle,
  'retreat-connect':retreatConnectTitle,
  'retreat-forms':['Анкеты ретрита','Retrit anketləri','Retreat forms'],
@@ -154,7 +155,7 @@ function route() {
  }
  if (name === 'retreat') return {name,id:retreatSection(id)};
  if (name === 'week') return {name, id:/^\d{4}-\d{2}-\d{2}$/.test(id) ? id : undefined};
- return {name: [...tabs, 'journal', 'schedule', 'mentor', 'retreat'].includes(name) ? name : 'today'};
+ return {name: [...tabs, 'daily', 'journal', 'schedule', 'mentor'].includes(name) ? name : 'retreat'};
 }
 
 function sampleClass(date) {
@@ -218,7 +219,7 @@ function practices() {
    ${Object.entries({all:'all',...options}).map(([value,name])=>
    `<option value="${value}" ${value===practiceChoices[key]?'selected':''}>${t(name)}</option>`).join('')}
   </select></label>`).join('');
- return heading('practices') + `<p class="muted">${t('timer')}</p>
+ return heading('practices') + `<p class="muted">${t('timer')}</p><a class="button" href="#daily">${tr(['Мой день','Mənim günüm','My day'])}</a>
  <div class="filters practice-filters">${['all',...catalog.map(p=>p.id)].map(id=>
   `<button data-filter="${id}" aria-pressed="${filter===id}">${id==='all'?t('all'):category(id)}</button>`).join('')}</div>
  <div class="field-row practice-options">${options}</div>
@@ -363,7 +364,7 @@ function profile() {
 
 function mentor() {
  const {history, background, teaching, pillars} = mentorContent;
- return `<a class="link back" href="#today">← ${t('today')}</a>
+ return `<a class="link back" href="#daily">← ${t('today')}</a>
  <div class="mentor-hero">
  <div class="mentor-intro"><p class="eyebrow">${t('mentor')}</p><h1>Elxan Gülmalıyev</h1>
  <p>${t('mentorRole')}</p></div>
@@ -449,7 +450,7 @@ const retreat = section => {
   intention: section==='intention' ? renderRetreatGuided(lang(),'intention',esc,session)+(!cloud?.user && readRetreatIntention(session)?renderRetreatIntention(lang(),readRetreatIntention(session),esc):'') : ''
  });
 };
-const screens = {retreat, today, practices, practice, path, journal, schedule, profile, mentor, account, academy, week};
+const screens = {retreat, daily:today, practices, practice, path, journal, schedule, profile, mentor, account, academy, week};
 
 function refreshBanner() {
  const current = state();
@@ -564,15 +565,15 @@ function render() {
  $('#skip-to-content').textContent = tr(['К содержанию','Məzmuna keç','Skip to content']);
  const calendar = $('#schedule-link');
  calendar.innerHTML = icon('schedule');
- calendar.setAttribute('aria-label',t('schedule'));
- calendar.href = cloud?.user ? '#classes' : '#schedule';
- if (['schedule','classes'].includes(current.name)) calendar.setAttribute('aria-current','page');
+ calendar.setAttribute('aria-label',current.name==='retreat'?tr(['Дата и место ретрита','Retritin tarixi və məkanı','Retreat date and venue']):t('schedule'));
+ calendar.href = current.name==='retreat'?'#retreat/opening':cloud?.user?'#classes':'#schedule';
+ if (['schedule','classes'].includes(current.name)||(current.name==='retreat'&&current.id==='opening')) calendar.setAttribute('aria-current','page');
  else calendar.removeAttribute('aria-current');
  $('#mode').textContent = t(cloud?.user ? 'cloudMode' : cloudConfig ? 'cloudLocal' : 'demo');
- const activeTab = {practice:'practices',journal:'profile',account:'profile','retreat-mentor':'profile','retreat-programme':'profile','retreat-request':'profile','retreat-forms':'profile','retreat-tasks':'today','retreat-connect':'today',week:'today',retreat:'today'}[current.name] || current.name;
- const tabLabel = name => t({path:'pathTab',academy:'academyTab'}[name] || name);
- $('#tabs').innerHTML = tabs.map(name=>`<a href="#${name}" ${activeTab===name?'aria-current="page"':''}>${icon(name)}<span>${tabLabel(name)}</span></a>`).join('');
- document.title = 'RESTART · '+tabLabel(current.name==='practice'?'practices':current.name);
+ const activeTab = {practice:'practices',journal:'profile',account:'profile','retreat-mentor':'profile','retreat-programme':'profile','retreat-request':'profile','retreat-forms':'profile','retreat-tasks':'retreat','retreat-connect':'retreat',week:'practices',daily:'practices',retreat:'retreat'}[current.name] || current.name;
+ const tabLabel = name => t({retreat:'retreatTab',daily:'today',path:'pathTab',academy:'academyTab'}[name] || name);
+ $('#tabs').innerHTML = tabs.map(name=>`<a href="#${name}" ${activeTab===name?'aria-current="page"':''}>${icon(name==='retreat'?'today':name)}<span>${tabLabel(name)}</span></a>`).join('');
+ document.title = current.name==='retreat'?'RESTART RETREAT':'RESTART · '+tabLabel(current.name==='practice'?'practices':current.name);
  screen.innerHTML = cloud?.user && !cloud.state && current.name!=='account'
   ? `<h1>${t('account')}</h1><p>${t(cloud.notice==='cloudLoadFailed'?'cloudLoadFailed':'cloudLoading')}</p><a class="button" href="#account">${t('account')}</a>`
   : current.name==='retreat-connect'
