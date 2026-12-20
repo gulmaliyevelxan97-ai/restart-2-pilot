@@ -9,7 +9,7 @@ import {renderRetreatLetter,bindRetreatLetter} from './retreat-letter.mjs';
 import {retreatControlTitle,retreatControlSection,retreatControlPage} from './retreat-control.mjs';
 import {renderRetreatPreparation,bindRetreatPreparation} from './retreat-preparation.mjs';
 import {retreatEventDetailsPage} from './retreat-event-details.mjs';
-import {renderRetreatCard,renderRetreatExperience,retreatSection} from './retreat-experience.mjs';
+import {renderRetreatCard,renderRetreatExperience,retreatSection,bindRetreatCover} from './retreat-experience.mjs';
 import {readRetreatUnreadTotal,retreatConnectTitle,retreatConnectPage} from './retreat-connect.mjs';
 import {retreatMentorTasks} from './retreat-mentor-tasks.mjs';
 import {retreatFormsPage} from './retreat-forms.mjs';
@@ -609,6 +609,7 @@ function render() {
  bindRetreatOpening(screen);
  bindRetreatOfficial(screen,lang(),event);
  bindRebirthPush(screen,lang());
+ bindRetreatCover(screen,lang());
  const retreatOutlet = document.getElementById('retreat-mentor-outlet');
  if (retreatOutlet) {
   const user = cloud?.user;

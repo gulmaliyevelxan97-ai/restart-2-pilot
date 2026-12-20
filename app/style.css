@@ -478,3 +478,10 @@ html{scroll-padding-block-end:var(--nav-clearance)}
 @media(min-width:700px){.rebirth-practices{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 
 .retreat-hero .rebirth-date{font-weight:700;color:#f6d995;font-size:1rem;margin-top:.25rem}
+
+/* Real retreat footage; a still poster remains available without video playback. */
+.retreat-video-frame{position:relative;margin-block:.5rem;overflow:hidden;border-radius:.9rem;background:#181b18}
+.retreat-video-frame .retreat-video{display:block;width:100%;height:auto;aspect-ratio:540/676;object-fit:cover;margin:0;max-height:62vh}
+.retreat-video-toggle{position:absolute;right:.65rem;bottom:.65rem;display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:1px solid #e4d5b188;border-radius:50%;background:#111a17c9;color:#fff;font-size:1rem;line-height:1;cursor:pointer}
+.retreat-video-toggle[hidden]{display:none}
+.retreat-video-toggle:focus-visible{outline:2px solid #e4d5b1;outline-offset:2px}

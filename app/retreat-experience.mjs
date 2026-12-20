@@ -204,9 +204,32 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
  };
  return back+'<header class="retreat-feature retreat-hero retreat-hero--edition">'+
   '<h1>RESTART RETREAT</h1><p class="retreat-edition">'+(event && esc && event.title!=='RESTART RETREAT — WHITE & BLACK EXPERIENCE'?esc(event.title.replace(/^RESTART RETREAT\s*[—–-]\s*/,'')):'WHITE &amp; BLACK EXPERIENCE')+'</p><span class="eyebrow">BODY · MIND · SPIRIT</span>'+
-  (section?'':(rebirth?'<p class="rebirth-lead">'+rebirthLead+'</p><p class="rebirth-date">'+rebirthDates+'</p><p class="rebirth-facts">'+rebirthFacts+'</p>'+primary:'')+(event || !esc?renderRetreatHeroClock(lang,now,event):'')+'<figure class="retreat-hero-figure"><img class="retreat-photo retreat-cover" src="'+media+heroImage+'" alt="" width="1536" height="1024" fetchpriority="high" decoding="async"><figcaption>'+t('atmosphere')+'</figcaption></figure>'+
+  (section?'':(rebirth?'<p class="rebirth-lead">'+rebirthLead+'</p><p class="rebirth-date">'+rebirthDates+'</p><p class="rebirth-facts">'+rebirthFacts+'</p>'+primary:'')+(event || !esc?renderRetreatHeroClock(lang,now,event):'')+(rebirth?renderRebirthCover(language):'<figure class="retreat-hero-figure"><img class="retreat-photo retreat-cover" src="'+media+heroImage+'" alt="" width="1536" height="1024" fetchpriority="high" decoding="async"><figcaption>'+t('atmosphere')+'</figcaption></figure>')+
    details({summaryOnly:true})+(rebirth?'':primary)+
    '<div class="retreat-check-progress"><label for="retreat-home-progress">'+t('checklist')+' · '+prepCount+' / 6</label>'+
    '<progress id="retreat-home-progress" value="'+prepCount+'" max="6"></progress></div>')+'</header>'+
   (!section&&rebirth?welcome:'')+nav+content[retreatSection(section)]()+historyLink+returnUpcoming+(!section&&rebirth?renderRebirthPush(lang):'');
+}
+
+function renderRebirthCover(language){
+ const play=['Воспроизвести видео','Videonu oynat','Play video'][language];
+ const caption=['Кадры с ретрита RESTART','RESTART retritindən kadrlar','Footage from a RESTART retreat'][language];
+ return '<figure class="retreat-hero-figure retreat-live-cover"><div class="retreat-video-frame"><video class="retreat-photo retreat-cover retreat-video" muted loop playsinline preload="none" poster="'+media+'rebirth-cover.jpg" width="540" height="676" aria-label="'+caption+'"><source src="'+media+'rebirth-cover.mp4" type="video/mp4"></video><button class="retreat-video-toggle" type="button" aria-label="'+play+'" title="'+play+'" hidden>▶</button></div><figcaption>'+caption+'</figcaption></figure>';
+}
+export function bindRetreatCover(screen,lang){
+ const video=screen.querySelector('.retreat-video');
+ const button=screen.querySelector('.retreat-video-toggle');
+ if(!video||!button)return;
+ const language=Math.max(0,languages.indexOf(lang));
+ const play=['Воспроизвести видео','Videonu oynat','Play video'][language];
+ const pause=['Остановить видео','Videonu dayandır','Pause video'][language];
+ const sync=()=>{const label=video.paused?play:pause;button.textContent=video.paused?'▶':'Ⅱ';button.setAttribute('aria-label',label);button.title=label;};
+ video.muted=true;
+ video.addEventListener('play',sync);
+ video.addEventListener('pause',sync);
+ video.addEventListener('error',()=>{button.hidden=true;const photo=document.createElement('img');photo.className=video.className;photo.src=video.poster;photo.alt=video.getAttribute('aria-label')||'';photo.width=540;photo.height=676;video.replaceWith(photo);});
+ button.addEventListener('click',()=>{if(video.paused)video.play().catch(sync);else video.pause();});
+ button.hidden=false;
+ sync();
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)video.play().catch(sync);
 }
