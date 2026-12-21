@@ -212,7 +212,7 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
    details({summaryOnly:true})+(rebirth?'':primary)+
    '<div class="retreat-check-progress"><label for="retreat-home-progress">'+t('checklist')+' · '+prepCount+' / 6</label>'+
    '<progress id="retreat-home-progress" value="'+prepCount+'" max="6"></progress></div>')+'</header>'+
-  (!section&&rebirth?welcome:'')+nav+content[retreatSection(section)]()+returnUpcoming+(liveHome?renderRebirthPush(lang):'')+historyLink+(liveHome?primary:'');
+  (!section&&rebirth?welcome:'')+nav+content[retreatSection(section)]()+returnUpcoming+historyLink+(liveHome?primary+renderRebirthPush(lang):'');
 }
 
 
@@ -264,7 +264,7 @@ export function bindRetreatCover(screen,lang){
  }
 }
 
-const reviewClips=['review-387867','review-387870','review-389969','review-389181'];
+const reviewClips=['review-389181','review-387867','review-387870','review-389969'];
 function renderRetreatReviews(language){
  const heading=['Голоса RESTART','RESTART səsləri','Voices of RESTART'][language];
  const note=['Отзывы участников после шавасаны.','Şavasanadan sonra iştirakçıların rəyləri.','Participant reflections after shavasana.'][language];
