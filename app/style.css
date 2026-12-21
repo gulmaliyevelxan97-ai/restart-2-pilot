@@ -508,3 +508,8 @@ html{scroll-padding-block-end:var(--nav-clearance)}
 .retreat-hero--rebirth-home .retreat-clock-grid strong{font-size:clamp(1.05rem,3.5vw,1.5rem)}
 .retreat-hero--rebirth-home .retreat-clock-grid span{font-size:.63rem}
 #screen>.retreat-primary:last-child{margin:1rem 0 1.3rem}
+
+/* Original retreat clips use consistent aspect ratios and play only when visible. */
+.retreat-authentic-gallery{grid-auto-columns:min(82%,20rem)}
+.retreat-practice-video-frame{position:relative;overflow:hidden;border-radius:.75rem;background:#181b18}
+.retreat-authentic-gallery .retreat-practice-video,.retreat-authentic-gallery .retreat-practice-video-frame img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:.75rem}

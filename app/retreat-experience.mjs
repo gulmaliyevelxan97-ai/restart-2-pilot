@@ -142,7 +142,7 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
    (rebirth&&id==='programme'?programmeLabel:t(label))+'</strong><small>'+descriptions[i][language]+'</small>'+(statuses[i]?'<small class="retreat-step-status">'+statuses[i]+'</small>':'')+
    '</span><span aria-hidden="true">›</span></a></li>').join('')+'</ol></nav>';
  const photo=(file,label)=>'<img class="retreat-photo" src="'+media+file+'" alt="'+t(label)+'" loading="lazy" decoding="async">';
- const practiceGallery='<div class="retreat-practice-gallery" data-no-swipe tabindex="0" role="region" aria-label="'+t('practiceGallery')+'">'+
+ const practiceGallery=rebirth?renderAuthenticPracticeGallery(language,t('practiceGallery')):'<div class="retreat-practice-gallery" data-no-swipe tabindex="0" role="region" aria-label="'+t('practiceGallery')+'">'+
   [['group-yoga.webp','practiceYoga'],['group-meditation.webp','practiceMeditation'],['practice-sound.webp','practiceSound'],['practice-tea.webp','practiceTea']].map(([file,label])=>'<figure>'+photo(file,label)+'<figcaption>'+t(label)+'</figcaption></figure>').join('')+'</div><p class="muted">'+t('practiceNote')+'</p>';
  const conceptImage=file=>'<figure>'+photo(file,'illustration')+'<figcaption>'+t('illustration')+'</figcaption></figure>';
  const flow=rebirth?panel('preparation','<p>'+['Подготовься спокойно, в своём темпе. Все эти шаги доступны без регистрации. Личные практики — по желанию.','Öz ritmində, tələsmədən hazırlaş. Bütün bu addımlar qeydiyyatsız açıqdır. Şəxsi praktikalar könüllüdür.','Prepare at your own pace. These steps are open without registration. Personal practices are optional.'][language]+'</p><div class="actions">'+link('retreat/programme','prepareRebirth')+link('retreat/intention','myIntention')+link('retreat/opening','meditation')+'</div>'):panel('preparation','<ol class="retreat-stages"><li><a href="https://gulmaliyevelxan97-ai.github.io/restart-2-pilot/participants/">'+t('registration')+'</a></li>'+
@@ -223,6 +223,7 @@ function renderRebirthCover(language){
  return '<figure class="retreat-hero-figure retreat-live-cover"><div class="retreat-video-frame"><video class="retreat-photo retreat-cover retreat-video" loop playsinline preload="none" poster="'+media+'rebirth-cover.jpg" width="540" height="676" aria-label="'+caption+'"><source src="'+media+'rebirth-cover-sound.mp4" type="video/mp4"></video><button class="retreat-video-toggle retreat-sound-toggle" type="button" aria-label="'+soundOn+'" title="'+soundOn+'" hidden>🔊</button><button class="retreat-video-toggle" type="button" aria-label="'+play+'" title="'+play+'" hidden>▶</button></div><figcaption>'+caption+'</figcaption></figure>';
 }
 export function bindRetreatCover(screen,lang){
+ bindPracticeGallery(screen,lang);
  const video=screen.querySelector('.retreat-video');
  const button=screen.querySelector('.retreat-video-toggle:not(.retreat-sound-toggle)');
  const sound=screen.querySelector('.retreat-sound-toggle');
@@ -259,5 +260,40 @@ export function bindRetreatCover(screen,lang){
    // Browsers can require a gesture before audio starts. Keep the cover moving silently in that case.
    video.muted=true;sync();video.play().catch(sync);
   });
+ }
+}
+
+const galleryClips=[
+ ['practice-391529',['Шавасана','Şavasana','Shavasana']],
+ ['practice-387844',['Звукотерапия','Səs terapiyası','Sound therapy']]
+];
+function renderAuthenticPracticeGallery(language,title){
+ const play=['Воспроизвести видео','Videonu oynat','Play video'][language];
+ const note=['Реальные кадры с прошедших ретритов RESTART.','Əvvəlki RESTART retritlərindən real kadrlar.','Real footage from previous RESTART retreats.'][language];
+ return '<div class="retreat-practice-gallery retreat-authentic-gallery" data-no-swipe tabindex="0" role="region" aria-label="'+title+'">'+galleryClips.map(([file,labels])=>'<figure><div class="retreat-practice-video-frame"><video class="retreat-practice-video" muted loop playsinline preload="none" poster="'+media+file+'.jpg" width="480" height="600" aria-label="'+labels[language]+'"><source src="'+media+file+'.mp4" type="video/mp4"></video><button class="retreat-video-toggle retreat-practice-video-toggle" type="button" aria-label="'+play+'" title="'+play+'" hidden>▶</button></div><figcaption>'+labels[language]+'</figcaption></figure>').join('')+'</div><p class="muted">'+note+'</p>';
+}
+let galleryObserver;
+function bindPracticeGallery(screen,lang){
+ galleryObserver?.disconnect();
+ const language=Math.max(0,languages.indexOf(lang));
+ const play=['Воспроизвести видео','Videonu oynat','Play video'][language];
+ const pause=['Остановить видео','Videonu dayandır','Pause video'][language];
+ const videos=[...screen.querySelectorAll('.retreat-practice-video')];
+ if(!videos.length)return;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ videos.forEach(video=>{
+  const button=video.parentElement.querySelector('button');
+  const sync=()=>{const label=video.paused?play:pause;button.textContent=video.paused?'▶':'Ⅱ';button.setAttribute('aria-label',label);button.title=label;};
+  video.muted=true;button.hidden=false;sync();
+  video.addEventListener('play',sync);video.addEventListener('pause',sync);
+  video.addEventListener('error',()=>{button.hidden=true;const still=document.createElement('img');still.src=video.poster;still.alt=video.getAttribute('aria-label')||'';video.replaceWith(still);});
+  button.addEventListener('click',()=>{if(video.paused){delete video.dataset.manualPause;video.play().catch(sync);}else{video.dataset.manualPause='1';video.pause();}});
+ });
+ if(!reduced&&'IntersectionObserver' in window){
+  galleryObserver=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting,intersectionRatio})=>{
+   if(isIntersecting&&intersectionRatio>=.55&&!target.dataset.manualPause)target.play().catch(()=>{});
+   else target.pause();
+  }),{threshold:[0,.55]});
+  videos.forEach(v=>galleryObserver.observe(v));
  }
 }
