@@ -211,25 +211,49 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
   (!section&&rebirth?welcome:'')+nav+content[retreatSection(section)]()+historyLink+returnUpcoming+(!section&&rebirth?renderRebirthPush(lang):'');
 }
 
+
 function renderRebirthCover(language){
  const play=['Воспроизвести видео','Videonu oynat','Play video'][language];
+ const soundOn=['Включить звук','Səsi aç','Turn sound on'][language];
  const caption=['Кадры с ретрита RESTART','RESTART retritindən kadrlar','Footage from a RESTART retreat'][language];
- return '<figure class="retreat-hero-figure retreat-live-cover"><div class="retreat-video-frame"><video class="retreat-photo retreat-cover retreat-video" muted loop playsinline preload="none" poster="'+media+'rebirth-cover.jpg" width="540" height="676" aria-label="'+caption+'"><source src="'+media+'rebirth-cover-v2.mp4" type="video/mp4"></video><button class="retreat-video-toggle" type="button" aria-label="'+play+'" title="'+play+'" hidden>▶</button></div><figcaption>'+caption+'</figcaption></figure>';
+ return '<figure class="retreat-hero-figure retreat-live-cover"><div class="retreat-video-frame"><video class="retreat-photo retreat-cover retreat-video" loop playsinline preload="none" poster="'+media+'rebirth-cover.jpg" width="540" height="676" aria-label="'+caption+'"><source src="'+media+'rebirth-cover-sound.mp4" type="video/mp4"></video><button class="retreat-video-toggle retreat-sound-toggle" type="button" aria-label="'+soundOn+'" title="'+soundOn+'" hidden>🔊</button><button class="retreat-video-toggle" type="button" aria-label="'+play+'" title="'+play+'" hidden>▶</button></div><figcaption>'+caption+'</figcaption></figure>';
 }
 export function bindRetreatCover(screen,lang){
  const video=screen.querySelector('.retreat-video');
- const button=screen.querySelector('.retreat-video-toggle');
- if(!video||!button)return;
+ const button=screen.querySelector('.retreat-video-toggle:not(.retreat-sound-toggle)');
+ const sound=screen.querySelector('.retreat-sound-toggle');
+ if(!video||!button||!sound)return;
  const language=Math.max(0,languages.indexOf(lang));
  const play=['Воспроизвести видео','Videonu oynat','Play video'][language];
  const pause=['Остановить видео','Videonu dayandır','Pause video'][language];
- const sync=()=>{const label=video.paused?play:pause;button.textContent=video.paused?'▶':'Ⅱ';button.setAttribute('aria-label',label);button.title=label;};
- video.muted=true;
+ const soundOn=['Включить звук','Səsi aç','Turn sound on'][language];
+ const soundOff=['Выключить звук','Səsi söndür','Turn sound off'][language];
+ const key='restart.rebirth.coverSound';
+ const sync=()=>{
+  const label=video.paused?play:pause;
+  button.textContent=video.paused?'▶':'Ⅱ';button.setAttribute('aria-label',label);button.title=label;
+  const soundLabel=video.muted?soundOn:soundOff;
+  sound.textContent=video.muted?'🔇':'🔊';sound.setAttribute('aria-label',soundLabel);sound.title=soundLabel;
+  sound.setAttribute('aria-pressed',String(!video.muted));
+ };
+ try{video.muted=localStorage.getItem(key)==='off';}catch{video.muted=false;}
  video.addEventListener('play',sync);
  video.addEventListener('pause',sync);
- video.addEventListener('error',()=>{button.hidden=true;const photo=document.createElement('img');photo.className=video.className;photo.src=video.poster;photo.alt=video.getAttribute('aria-label')||'';photo.width=540;photo.height=676;video.replaceWith(photo);});
+ video.addEventListener('volumechange',sync);
+ video.addEventListener('error',()=>{button.hidden=true;sound.hidden=true;const photo=document.createElement('img');photo.className=video.className;photo.src=video.poster;photo.alt=video.getAttribute('aria-label')||'';photo.width=540;photo.height=676;video.replaceWith(photo);});
  button.addEventListener('click',()=>{if(video.paused)video.play().catch(sync);else video.pause();});
- button.hidden=false;
- sync();
- if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)video.play().catch(sync);
+ sound.addEventListener('click',()=>{
+  video.muted=!video.muted;
+  try{localStorage.setItem(key,video.muted?'off':'on');}catch{}
+  if(!video.muted&&video.paused)video.play().catch(sync);
+  sync();
+ });
+ button.hidden=false;sound.hidden=false;sync();
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  video.play().catch(()=>{
+   if(!video.isConnected)return;
+   // Browsers can require a gesture before audio starts. Keep the cover moving silently in that case.
+   video.muted=true;sync();video.play().catch(sync);
+  });
+ }
 }

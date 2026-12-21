@@ -485,3 +485,5 @@ html{scroll-padding-block-end:var(--nav-clearance)}
 .retreat-video-toggle{position:absolute;right:.65rem;bottom:.65rem;display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:1px solid #e4d5b188;border-radius:50%;background:#111a17c9;color:#fff;font-size:1rem;line-height:1;cursor:pointer}
 .retreat-video-toggle[hidden]{display:none}
 .retreat-video-toggle:focus-visible{outline:2px solid #e4d5b1;outline-offset:2px}
+
+.retreat-sound-toggle{right:3.9rem}
