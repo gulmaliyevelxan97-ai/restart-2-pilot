@@ -186,7 +186,7 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
   t('blackAttire')+'</p>'+conceptImage('black-concept.webp')+'</article></div>');
  const primary='<div class="retreat-primary">'+(rebirth?'<a class="button" href="#retreat/preparation">'+['Начать подготовку','Hazırlığa başla','Start preparing'][language]+'</a>':link('retreat/opening','opening'))+'</div>';
  const content={
-  '':()=>(rebirth?'':welcome)+panel('practiceGallery',practiceGallery)+ (signedIn?'<div id="retreat-event-details-outlet"></div>':'')+concept,
+  '':()=>(rebirth?'':welcome)+panel('practiceGallery',practiceGallery)+(rebirth?renderRetreatReviews(language):'')+ (signedIn?'<div id="retreat-event-details-outlet"></div>':'')+concept,
   programme:()=>details({programme:true})+(signedIn?panel('programme',link('retreat-programme','programme')):'')+concept,
   opening:()=>panel('opening',(event?.id===novemberRetreat?'<div class="retreat-villa-gallery">'+photo('villa.webp','villa')+photo('villa-pool.webp','pool')+photo('villa-lounge.webp','lounge')+'</div>':practiceGallery)+
     details({summaryOnly:true})+
@@ -224,6 +224,7 @@ function renderRebirthCover(language){
 }
 export function bindRetreatCover(screen,lang){
  bindPracticeGallery(screen,lang);
+ bindRetreatReviews(screen);
  const video=screen.querySelector('.retreat-video');
  const button=screen.querySelector('.retreat-video-toggle:not(.retreat-sound-toggle)');
  const sound=screen.querySelector('.retreat-sound-toggle');
@@ -263,6 +264,22 @@ export function bindRetreatCover(screen,lang){
  }
 }
 
+const reviewClips=['review-387870','review-389969','review-389181'];
+function renderRetreatReviews(language){
+ const heading=['Голоса RESTART','RESTART səsləri','Voices of RESTART'][language];
+ const note=['Отзывы участников после шавасаны.','Şavasanadan sonra iştirakçıların rəyləri.','Participant reflections after shavasana.'][language];
+ const label=['Видеоотзыв','Video rəy','Video testimonial'][language];
+ return '<section class="panel retreat-panel retreat-reviews"><h2>'+heading+'</h2><p class="muted">'+note+'</p><div class="retreat-practice-gallery retreat-reviews-gallery" data-no-swipe tabindex="0" role="region" aria-label="'+heading+'">'+reviewClips.map((file,i)=>'<figure><video class="retreat-review-video" controls playsinline preload="none" poster="'+media+file+'.jpg" width="360" height="640" aria-label="'+label+' '+(i+1)+'"><source src="'+media+file+'.mp4" type="video/mp4"></video></figure>').join('')+'</div></section>';
+}
+function bindRetreatReviews(screen){
+ const reviews=[...screen.querySelectorAll('.retreat-review-video')];
+ const hero=screen.querySelector('.retreat-video');
+ reviews.forEach(video=>video.addEventListener('play',()=>{
+  hero?.pause();
+  reviews.forEach(other=>{if(other!==video)other.pause();});
+ }));
+ hero?.addEventListener('play',()=>reviews.forEach(video=>video.pause()));
+}
 const galleryClips=[
  ['practice-391529',['Шавасана','Şavasana','Shavasana']],
  ['practice-387844',['Звукотерапия','Səs terapiyası','Sound therapy']]

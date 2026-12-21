@@ -513,3 +513,6 @@ html{scroll-padding-block-end:var(--nav-clearance)}
 .retreat-authentic-gallery{grid-auto-columns:min(82%,20rem)}
 .retreat-practice-video-frame{position:relative;overflow:hidden;border-radius:.75rem;background:#181b18}
 .retreat-authentic-gallery .retreat-practice-video,.retreat-authentic-gallery .retreat-practice-video-frame img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:.75rem}
+
+.retreat-reviews-gallery { grid-auto-columns:min(78%,17rem); }
+.retreat-review-video { display:block; width:100%; height:auto; aspect-ratio:9/16; border-radius:.75rem; object-fit:contain; background:#081613; }
