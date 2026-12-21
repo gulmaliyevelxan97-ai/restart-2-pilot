@@ -264,7 +264,7 @@ export function bindRetreatCover(screen,lang){
  }
 }
 
-const reviewClips=['review-387870','review-389969','review-389181'];
+const reviewClips=['review-387867','review-387870','review-389969','review-389181'];
 function renderRetreatReviews(language){
  const heading=['Голоса RESTART','RESTART səsləri','Voices of RESTART'][language];
  const note=['Отзывы участников после шавасаны.','Şavasanadan sonra iştirakçıların rəyləri.','Participant reflections after shavasana.'][language];
