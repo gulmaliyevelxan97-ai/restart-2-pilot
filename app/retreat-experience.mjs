@@ -212,7 +212,7 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
    details({summaryOnly:true})+(rebirth?'':primary)+
    '<div class="retreat-check-progress"><label for="retreat-home-progress">'+t('checklist')+' · '+prepCount+' / 6</label>'+
    '<progress id="retreat-home-progress" value="'+prepCount+'" max="6"></progress></div>')+'</header>'+
-  (!section&&rebirth?welcome:'')+nav+content[retreatSection(section)]()+historyLink+returnUpcoming+(liveHome?renderRebirthPush(lang)+primary:'');
+  (!section&&rebirth?welcome:'')+nav+content[retreatSection(section)]()+returnUpcoming+(liveHome?renderRebirthPush(lang):'')+historyLink+(liveHome?primary:'');
 }
 
 
