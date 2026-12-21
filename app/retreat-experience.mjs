@@ -206,13 +206,13 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
  const titleMarkup='<h1>RESTART RETREAT</h1><p class="retreat-edition">'+(event && esc && event.title!=='RESTART RETREAT — WHITE & BLACK EXPERIENCE'?esc(event.title.replace(/^RESTART RETREAT\s*[—–-]\s*/,'')):'WHITE &amp; BLACK EXPERIENCE')+'</p>';
  const clock=()=>event || !esc?renderRetreatHeroClock(lang,now,event):'';
  const stillCover=()=>'<figure class="retreat-hero-figure"><img class="retreat-photo retreat-cover" src="'+media+heroImage+'" alt="" width="1536" height="1024" fetchpriority="high" decoding="async"><figcaption>'+t('atmosphere')+'</figcaption></figure>';
- return back+'<header class="retreat-feature retreat-hero retreat-hero--edition'+(liveHome?' retreat-hero--rebirth-home':'')+'">'+titleMarkup+
+ return back+'<header class="retreat-feature retreat-hero retreat-hero--edition'+(liveHome?' retreat-hero--rebirth-home':'')+'">'+(liveHome?clock():'')+titleMarkup+
   (liveHome?'':'<span class="eyebrow">BODY · MIND · SPIRIT</span>')+
-  (section?'':(liveHome?renderRebirthCover(language)+primary+'<p class="rebirth-date">'+rebirthDates+'</p><p class="rebirth-facts">'+rebirthFacts+'</p><span class="eyebrow">BODY · MIND · SPIRIT</span><p class="rebirth-lead">'+rebirthLead+'</p>'+clock():clock()+stillCover())+
+  (section?'':(liveHome?renderRebirthCover(language)+'<p class="rebirth-date">'+rebirthDates+'</p><p class="rebirth-facts">'+rebirthFacts+'</p><span class="eyebrow">BODY · MIND · SPIRIT</span><p class="rebirth-lead">'+rebirthLead+'</p>':clock()+stillCover())+
    details({summaryOnly:true})+(rebirth?'':primary)+
    '<div class="retreat-check-progress"><label for="retreat-home-progress">'+t('checklist')+' · '+prepCount+' / 6</label>'+
    '<progress id="retreat-home-progress" value="'+prepCount+'" max="6"></progress></div>')+'</header>'+
-  (!section&&rebirth?welcome:'')+nav+content[retreatSection(section)]()+historyLink+returnUpcoming+(!section&&rebirth?renderRebirthPush(lang):'');
+  (!section&&rebirth?welcome:'')+nav+content[retreatSection(section)]()+historyLink+returnUpcoming+(liveHome?renderRebirthPush(lang)+primary:'');
 }
 
 
