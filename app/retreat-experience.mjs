@@ -214,7 +214,7 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
 function renderRebirthCover(language){
  const play=['Воспроизвести видео','Videonu oynat','Play video'][language];
  const caption=['Кадры с ретрита RESTART','RESTART retritindən kadrlar','Footage from a RESTART retreat'][language];
- return '<figure class="retreat-hero-figure retreat-live-cover"><div class="retreat-video-frame"><video class="retreat-photo retreat-cover retreat-video" muted loop playsinline preload="none" poster="'+media+'rebirth-cover.jpg" width="540" height="676" aria-label="'+caption+'"><source src="'+media+'rebirth-cover.mp4" type="video/mp4"></video><button class="retreat-video-toggle" type="button" aria-label="'+play+'" title="'+play+'" hidden>▶</button></div><figcaption>'+caption+'</figcaption></figure>';
+ return '<figure class="retreat-hero-figure retreat-live-cover"><div class="retreat-video-frame"><video class="retreat-photo retreat-cover retreat-video" muted loop playsinline preload="none" poster="'+media+'rebirth-cover.jpg" width="540" height="676" aria-label="'+caption+'"><source src="'+media+'rebirth-cover-v2.mp4" type="video/mp4"></video><button class="retreat-video-toggle" type="button" aria-label="'+play+'" title="'+play+'" hidden>▶</button></div><figcaption>'+caption+'</figcaption></figure>';
 }
 export function bindRetreatCover(screen,lang){
  const video=screen.querySelector('.retreat-video');
