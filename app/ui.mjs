@@ -1,3 +1,4 @@
+import {initRetreatUsage,updateRetreatUsage} from './retreat-usage.mjs';
 import {bindRebirthPush} from './rebirth-push.mjs';
 import {loadRetreatCalendar,currentRetreat,calendarPhase,retreatStorage} from './retreat-calendar.mjs';
 import {watchAppUpdates} from './app-update.mjs';
@@ -565,6 +566,7 @@ function render() {
  const sequence = ++renderSequence;
  const current = route();
  document.documentElement.lang = lang();
+ updateRetreatUsage(current,lang());
  $('#language').value = lang();
  $('#skip-to-content').textContent = tr(['К содержанию','Məzmuna keç','Skip to content']);
  const calendar = $('#schedule-link');
@@ -922,6 +924,7 @@ window.addEventListener('appinstalled',()=>{
  if (route().name==='profile') render();
 });
 
+initRetreatUsage();
 render();
 let refreshingRetreat=false;
 let displayedPhase;

@@ -516,3 +516,10 @@ html{scroll-padding-block-end:var(--nav-clearance)}
 
 .retreat-reviews-gallery { grid-auto-columns:min(78%,17rem); }
 .retreat-review-video { display:block; width:100%; height:auto; aspect-ratio:9/16; border-radius:.75rem; object-fit:contain; background:#081613; }
+
+.retreat-analytics-consent{margin:1rem 0;padding:.8rem;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:.9rem;}
+.retreat-analytics-consent summary{cursor:pointer;font-weight:600;}
+.retreat-analytics-consent p{margin:.55rem 0;}
+.retreat-analytics-consent .actions{display:flex;flex-wrap:wrap;gap:.5rem;}
+.retreat-analytics-pending{position:fixed;z-index:6;inset:auto .75rem calc(4.65rem + env(safe-area-inset-bottom)) .75rem;max-width:30rem;margin:0 auto;background:var(--pine);box-shadow:0 6px 25px #0005;max-height:55vh;overflow:auto;}
+.retreat-analytics-pending:not([open]){position:static;margin:1rem 0;box-shadow:none;}

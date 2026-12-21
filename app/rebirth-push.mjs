@@ -1,3 +1,4 @@
+import {trackRetreatUsage} from './retreat-usage.mjs';
 const endpoint='https://lpsudmemxqkywkpixgae.supabase.co/functions/v1/restart-rebirth-guest-push';
 const apikey='sb_publishable_TF8t3aEV8EJWoVVCyKKrFA_tLo_-0e0';
 export async function rebirthPushCall(data,accessToken){
@@ -51,12 +52,12 @@ export function bindRebirthPush(root,lang){
    const who=identity(true),reg=await registration(),config=await rebirthPushCall({action:'config'});
    let sub=await reg.pushManager.getSubscription();
    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeKey(config.publicKey)});
-   await rebirthPushCall({action:'subscribe',...who,...subscriptionData(sub),lang});display(true,who.id);
+   await rebirthPushCall({action:'subscribe',...who,...subscriptionData(sub),lang});display(true,who.id);trackRetreatUsage('retreat_push_enabled');
   }catch(err){status.textContent=err.message==='worker'?c[13]:c[9];on.disabled=false;off.disabled=false;off.hidden=!identitySafe();}
  };
  off.onclick=async()=>{
   on.disabled=true;off.disabled=true;status.textContent=c[4];
-  try{const who=identity();if(who)await rebirthPushCall({action:'unsubscribe',...who});const reg=await navigator.serviceWorker.getRegistration(location.href),sub=await reg?.pushManager?.getSubscription();if(sub)await sub.unsubscribe();localStorage.removeItem(storageKey);display(false);if(Notification.permission==='denied'){status.textContent=c[7];on.disabled=true;}}
+  try{const who=identity();if(who)await rebirthPushCall({action:'unsubscribe',...who});const reg=await navigator.serviceWorker.getRegistration(location.href),sub=await reg?.pushManager?.getSubscription();if(sub)await sub.unsubscribe();localStorage.removeItem(storageKey);display(false);trackRetreatUsage('retreat_push_disabled');if(Notification.permission==='denied'){status.textContent=c[7];on.disabled=true;}}
   catch{status.textContent=c[9];on.disabled=false;off.disabled=false;}
  };
  q('[data-push-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(idField.value);status.textContent=c[12];}catch{idField.select();}};
