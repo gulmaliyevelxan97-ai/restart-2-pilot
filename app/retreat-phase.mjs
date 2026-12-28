@@ -1,5 +1,5 @@
 // Pure lifecycle rules shared by the public website and the installed app.
-import {calendarPhase} from './retreat-calendar.mjs';
+import {calendarPhase} from './retreat-calendar.mjs?v=2026.12.29.5';
 export function retreatLifecycle(events=[],now=new Date()){
  const ordered=[...events].sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at));
  const upcoming=ordered.find(event=>calendarPhase(event,now)!=='ended');

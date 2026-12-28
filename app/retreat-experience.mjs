@@ -1,12 +1,12 @@
-import {renderRebirthPush} from './rebirth-push.mjs';
-import {novemberRetreat,retreatDateFormat,calendarPhase} from './retreat-calendar.mjs';
+import {renderRebirthPush} from './rebirth-push.mjs?v=2026.12.29.5';
+import {novemberRetreat,retreatDateFormat,calendarPhase} from './retreat-calendar.mjs?v=2026.12.29.5';
 import {renderRetreatHeroClock,renderRetreatOfficial,renderRetreatCalendarEvent} from './retreat-official.mjs';
 import {retreatChecklistCount} from './retreat-preparation.mjs';
 import {readRetreatLetter} from './retreat-letter.mjs';
 import {readRetreatIntention,retreatGuidedComplete} from './retreat-intention.mjs';
 import {languages} from './state.mjs';
 
-import {practiceOfDay,isDecemberRebirth,isJanuaryRetreat,usesWhiteFormat} from './retreat-phase.mjs';
+import {practiceOfDay,isDecemberRebirth,isJanuaryRetreat,usesWhiteFormat} from './retreat-phase.mjs?v=2026.12.29.5';
 import {renderRetreatOpening} from './retreat-opening.mjs';
 
 const title = 'RESTART RETREAT';

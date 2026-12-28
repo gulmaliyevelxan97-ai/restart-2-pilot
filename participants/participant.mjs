@@ -1,12 +1,12 @@
-import {mountInquiryAdmin,hideInquiryAdmin} from './inquiry-admin.mjs';
+import {mountInquiryAdmin,hideInquiryAdmin} from './inquiry-admin.mjs?v=2026.12.29.5';
 import {mountRebirthAdmin,hideRebirthAdmin} from './rebirth-push-admin.mjs';
 import {addPrivateNotes} from './private-notes.mjs';
 import {notifications} from './notifications.mjs?v=2026.12.01.4';
 import {participantLanguage,localize,translateParticipant} from './locale.mjs?v=2026.12.01.5';
 import {retreatOfficialClock} from '../app/retreat-official.mjs';
 import {renderRetreatPreparation,bindRetreatPreparation} from '../app/retreat-preparation.mjs';
-import {loadRetreatCalendar,currentRetreat,calendarPhase,retreatDateFormat,retreatStorage} from '../app/retreat-calendar.mjs';
-import {retreatLifecycle,usesWhiteFormat,isJanuaryRetreat} from '../app/retreat-phase.mjs';
+import {loadRetreatCalendar,currentRetreat,calendarPhase,retreatDateFormat,retreatStorage} from '../app/retreat-calendar.mjs?v=2026.12.29.5';
+import {retreatLifecycle,usesWhiteFormat,isJanuaryRetreat} from '../app/retreat-phase.mjs?v=2026.12.29.5';
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm';
 
 const supabasePublicKey="sb_publishable_TF8t3aEV8EJWoVVCyKKrFA_tLo_-0e0";

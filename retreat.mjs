@@ -1,9 +1,9 @@
 import {applySiteLanguage} from './retreat-copy.mjs?v=2026.12.19.12';
-import {loadRetreatCalendarSnapshot,readRetreatOffer,retreatDateFormat,calendarPhase} from './app/retreat-calendar.mjs';
-import {retreatLifecycle,isJanuaryRetreat} from './app/retreat-phase.mjs';
+import {loadRetreatCalendarSnapshot,readRetreatOffer,retreatDateFormat,calendarPhase} from './app/retreat-calendar.mjs?v=2026.12.29.5';
+import {retreatLifecycle,isJanuaryRetreat} from './app/retreat-phase.mjs?v=2026.12.29.5';
 import {bindRetreatOfficial,renderRetreatHeroClock} from './app/retreat-official.mjs';
 import {publicCopy} from './app/public-copy.mjs';
-import {mountGuestInquiry} from './app/guest-inquiry.mjs';
+import {mountGuestInquiry} from './app/guest-inquiry.mjs?v=2026.12.29.5';
 import {initRetreatUsage,updateRetreatUsage,trackRetreatUsage} from './app/retreat-usage.mjs';
 
 const lang=['ru','az','en'].includes(new URL(location.href).searchParams.get('lang'))?new URL(location.href).searchParams.get('lang'):'ru';
