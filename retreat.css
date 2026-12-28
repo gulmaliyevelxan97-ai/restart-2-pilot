@@ -127,3 +127,25 @@ h1 { margin: .55rem 0 .75rem; font: 500 clamp(2.8rem, 9vw, 6.7rem)/.91 Georgia, 
 .retreat-analytics-consent summary{cursor:pointer;font-weight:650}
 .retreat-analytics-consent button{font:inherit;padding:.5rem .8rem;border-radius:.35rem;border:1px solid var(--line);min-height:44px;margin:.4rem .25rem .4rem 0;background:#152d24;color:#f6f0df}
 .retreat-analytics-consent button.cta{background:var(--gold);color:#091b16}
+
+/* 4.0: use the real retreat image at native composition, not stock/cropped background. */
+.hero.hero-v4{min-height:0;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);align-items:center;background:radial-gradient(ellipse at 12% 10%,#284536,#101f19 70%);border:1px solid #bdad7355;isolation:auto}
+.hero-v4::after{display:none}
+.hero-v4 .hero-copy{padding:clamp(1.1rem,4.5vw,3.8rem)}
+.hero-v4 h1{font-size:clamp(2.5rem,7vw,5.5rem)}
+.hero-v4 .hero-authentic{min-width:0;margin:clamp(.7rem,2.5vw,2rem);align-self:center;text-align:center}
+.hero-v4 .hero-authentic video{display:block;width:100%;height:auto;max-height:570px;aspect-ratio:540/676;object-fit:contain;border-radius:.8rem;background:#071510}
+.hero-v4 .hero-authentic figcaption{font-size:.8rem;line-height:1.4;color:var(--muted);padding:.45rem}
+.hero-v4 .event-date{font-size:clamp(1.05rem,2.2vw,1.55rem);color:#fff2d0;margin-block:.65rem .25rem}
+.hero-v4 .event-facts{font-size:1.1rem;color:#f0d798}
+.hero-v4 .retreat-clock-grid{max-width:26rem}
+.hero-v4 .retreat-clock-grid div{background:#182e24;color:#fff2d0;padding:.5rem .2rem}
+.hero-v4 .hero-actions{gap:.55rem}
+#calendar{padding-block:clamp(1.5rem,4vw,3rem);scroll-margin-top:1rem}
+#calendar #registration{scroll-margin-top:1rem}
+.contact-options,.registration-links{display:flex;flex-wrap:wrap;gap:.4rem .7rem;margin-top:.65rem}
+.contact-options a[hidden]{display:none}
+#registration .contact-options .button{margin-top:.3rem}
+#registration .registration-links a{margin-top:0}
+.hero-v4 video:focus-visible,.real-media video:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:740px){.hero.hero-v4{grid-template-columns:1fr}.hero-v4 .hero-copy{padding:1.3rem}.hero-v4 .hero-authentic{max-width:420px;margin:.2rem auto 1rem;width:calc(100% - 2rem)}.hero-v4 .hero-authentic video{max-height:45vh}.hero-v4 h1{line-height:.96}.hero-v4 .hero-actions .button{margin-top:.2rem}.hero-v4 .countdown{margin-top:.55rem}}

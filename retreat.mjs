@@ -1,6 +1,6 @@
 import {applySiteLanguage} from './retreat-copy.mjs?v=2026.12.19.12';
-import {loadRetreatCalendar,retreatDateFormat,calendarPhase} from './app/retreat-calendar.mjs';
-import {retreatLifecycle} from './app/retreat-phase.mjs';
+import {loadRetreatCalendarSnapshot,readRetreatOffer,retreatDateFormat,calendarPhase} from './app/retreat-calendar.mjs';
+import {retreatLifecycle,isJanuaryRetreat} from './app/retreat-phase.mjs';
 import {bindRetreatOfficial,renderRetreatHeroClock} from './app/retreat-official.mjs';
 import {publicCopy} from './app/public-copy.mjs';
 import {mountGuestInquiry} from './app/guest-inquiry.mjs';
@@ -14,10 +14,15 @@ const formatRange=e=>typeof date.formatRange==='function'?date.formatRange(new D
 const localized={'hero-intro':'lead','participate-hero':'interest','open-app-hero':'app','hero-free':'noAccount','registration-title':'registration','registration-intro':'interestText','organizer-contact':'contact','notice-link':'nextNotice','footage-title':'footage','footage-note':'footageNote','footage-1':'footage1','footage-2':'footage2','reviews-title':'reviews','reviews-note':'reviewNote','faq-title':'faq'};
 for(const [id,key] of Object.entries(localized))text(id,c[key]);
 for(let i=1;i<=4;i++){text('faq-'+i,c['faq'+i]);text('answer-'+i,c['answer'+i]);}
+document.querySelector('.practices li:nth-child(5) span').textContent={ru:'Практика с огнём. Индивидуальный огненный массаж — отдельно, по желанию и при соблюдении мер безопасности.',az:'Odla praktika. Fərdi od masajı ayrıca, könüllü və təhlükəsizlik qaydaları ilə.',en:'A fire practice. Individual fire massage is separate and optional, subject to safety measures.'}[lang];
+document.querySelector('.practices li:nth-child(7) span').textContent={ru:'Музыка, караоке, духовные танцы, общение и секретная программа.',az:'Musiqi, karaoke, ruhani rəqslər, ünsiyyət və gizli proqram.',en:'Music, karaoke, spiritual dance, connection and a secret programme.'}[lang];
 document.querySelector('.practices li:nth-child(6) span').textContent={ru:'Осмысление своего опыта и формирование личных намерений.',az:'Öz təcrübəni dərk etmək və şəxsi niyyətlər formalaşdırmaq.',en:'Reflect on your experience and set personal intentions.'}[lang];
 document.querySelectorAll('.review-media video').forEach((v,i)=>v.setAttribute('aria-label',c.review+' '+(i+1)));
 document.querySelectorAll('.real-media:not(.review-media) video').forEach((v,i)=>v.setAttribute('aria-label',c['footage'+(i+1)]));
-const videos=[...document.querySelectorAll('.real-media video')];
+const videos=[...document.querySelectorAll('.real-media video, #hero-video')];
+const heroVideo=element('hero-video');
+const authentic={ru:'Кадры с прошедшего ретрита RESTART',az:'Əvvəlki RESTART retritindən kadrlar',en:'Footage from a previous RESTART retreat'}[lang];
+heroVideo?.setAttribute('aria-label',authentic);text('hero-media-caption',authentic);
 for(const video of videos)video.addEventListener('play',()=>videos.forEach(other=>{if(other!==video)other.pause();}));
 for(const anchor of document.querySelectorAll('a[href^="./app/"],a[href^="./participants/"]')){
  const url=new URL(anchor.href);url.searchParams.set('lang',lang);anchor.href=url.href;
@@ -28,7 +33,7 @@ element('open-app-hero').addEventListener('click',()=>trackRetreatUsage('retreat
 element('organizer-contact').addEventListener('click',()=>trackRetreatUsage('retreat_site_contact_click'));
 element('participate-hero').addEventListener('click',()=>trackRetreatUsage('retreat_site_join_click'));
 
-let stopClock, lastKey='', currentOffer, refreshing=false;
+let stopClock, lastKey='', currentOffer, refreshing=false,mountedEventId=undefined,clockKey='';
 function showCountdown(event){
  const outlet=element('countdown');stopClock?.();outlet.hidden=!event;
  if(!event){outlet.replaceChildren();return;}
@@ -40,54 +45,59 @@ function showCountdown(event){
  obs.observe(outlet,{childList:true,subtree:true});
  stopClock=()=>{dispose?.();obs.disconnect();};
 }
-async function readOffer(id){
- if(!id)return null;
- try{
-  const base='https://lpsudmemxqkywkpixgae.supabase.co/rest/v1/restart_retreat_offers';
-  const url=new URL(base);url.searchParams.set('event_id','eq.'+id);url.searchParams.set('select','price_azn,capacity,whatsapp_url');
-  const r=await fetch(url,{headers:{apikey:'sb_publishable_TF8t3aEV8EJWoVVCyKKrFA_tLo_-0e0'},cache:'no-store',signal:AbortSignal.timeout(6000)});
-  return r.ok?(await r.json())[0]??null:null;
- }catch{return null;}
-}
-function renderCalendar(events,offer){
+function renderCalendar(events,offer,status="online"){
  const {event,history,phase}=retreatLifecycle(events);
  const canApply=Boolean(event?.registration_open&&!event.preliminary&&phase==='registration');
+ const jan=isJanuaryRetreat(event);
  const offerPrice=offer?.price_azn==null?null:Number(offer.price_azn);
  const validPrice=offerPrice!==null&&Number.isFinite(offerPrice)&&offerPrice>=0;
- const key=JSON.stringify([event?.id,phase,event?.preliminary,canApply,offer]);
- text('edition-label',event?.title.replace(/^RESTART RETREAT\s*[—–-]\s*/i,'')||'BODY · MIND · SPIRIT');
+ const key=JSON.stringify([event?.id,phase,event?.preliminary,canApply,offer,status]);
+ text('edition-label',jan?'BODY · MIND · SPIRIT':event?.title.replace(/^RESTART RETREAT\s*[—–-]\s*/i,'')||'BODY · MIND · SPIRIT');
  element('rebirth-info').hidden=true; // fixed historical offer remains archived, not advertised for new events
- element('programme-note').hidden=true;element('edition-dress').hidden=true;
+ element('programme-note').hidden=!jan;element('edition-dress').hidden=!jan;
  element('programme-link').hidden=!event;
  element('hero-facts').hidden=!event||!validPrice;
- text('hero-facts',validPrice?new Intl.NumberFormat(lang,{style:'currency',currency:'AZN'}).format(offerPrice):'');
+ text('hero-facts',validPrice?new Intl.NumberFormat(lang,{style:'currency',currency:'AZN'}).format(offerPrice)+(jan?' · '+({ru:'2 дня · ночёвка по желанию',az:'2 gün · gecələmək istəyə bağlıdır',en:'2 days · optional overnight stay'}[lang]):''):'');
+ const validCapacity=Number.isInteger(offer?.capacity)&&offer.capacity>0;
+ element('event-capacity').hidden=!event||!validCapacity;
+ text('event-capacity',validCapacity?({ru:'Всего мест: ',az:'Ümumi yer sayı: ',en:'Total places: '}[lang])+offer.capacity:'');
  text('participate-hero',canApply?c.join:c.interest);
  element('next-title').hidden=!event;
  if(event){
   text('next-title',event.title);
   text('next-date',formatRange(event)+' · '+(event.preliminary?c.preliminary:ui.baku));
   text('schedule',[[ui.arrival,event.arrives_at],[ui.opening,event.starts_at],[ui.departure,event.ends_at]].map(([label,value])=>label+' — '+dateTime.format(new Date(value))).join('\n'));
-  text('schedule-status',phase==='inProgress'?c.live:event.preliminary?ui.preliminary:c.full);
+  text('schedule-status',phase==='inProgress'?c.live:event.preliminary?ui.preliminary:({ru:'Место проведения организатор сообщит после подтверждения участия.',az:'İştirak təsdiqləndikdən sonra təşkilatçı məkanı bildirəcək.',en:'The organizer will share the venue after participation is confirmed.'}[lang]));
  }else{
-  text('next-date',c.pending);text('schedule',c.pending);text('schedule-status','');
+  const missing=status==='unavailable'?({ru:'Календарь временно недоступен',az:'Təqvim müvəqqəti əlçatan deyil',en:'Calendar temporarily unavailable'}[lang]):c.pending;
+  text('next-date',missing);text('schedule',missing);text('schedule-status','');
  }
- text('registration-intro',canApply?c.registrationText:phase==='inProgress'?c.liveText:event?c.closedText:c.interestText);
- text('registration-status',c.noAccount);
+ text('registration-intro',status==='unavailable'?({ru:'Не удалось обновить календарь. Свяжись с организатором или попробуй снова позже.',az:'Təqvim yenilənmədi. Təşkilatçı ilə əlaqə saxla və ya sonra yenidən yoxla.',en:'Unable to refresh the calendar. Contact the organizer or try again later.'}[lang]):canApply?c.registrationText:phase==='inProgress'?c.liveText:event?c.closedText:c.interestText);
+ text('registration-status',status==='cached'?({ru:'Показаны последние полученные данные. Уточни условия у организатора.',az:'Son alınan məlumatlar göstərilir. Şərtləri təşkilatçıdan dəqiqləşdir.',en:'Showing last received data. Confirm details with the organizer.'}[lang]):c.noAccount);
  const contact=element('organizer-contact');
- const wa=offer?.whatsapp_url;
+ const wa=offer?.whatsapp_url||'https://wa.me/994519006050';
  const validWa=typeof wa==='string'&&/^https:\/\/wa\.me\/[1-9][0-9]{7,14}$/.test(wa);
  contact.href=validWa?wa:'https://www.instagram.com/elxanaze001/';
+ element('instagram-contact').hidden=!validWa;
  contact.textContent=validWa?({ru:'Написать организатору в WhatsApp',az:'WhatsApp-da təşkilatçıya yaz',en:'Contact the organizer on WhatsApp'}[lang]):c.contact;
+ const newClockKey=JSON.stringify([event?.id,event?.starts_at,event?.ends_at,event?.preliminary,phase]);
+ if(clockKey!==newClockKey){showCountdown(event&&!event.preliminary?event:null);clockKey=newClockKey;}
+ // Rebuild only if the target changes. Draft details survive, but new-event consent is explicit.
+ const root=element('public-inquiry');
+ const target=canApply?event.id:null;
  if(key!==lastKey){
-  showCountdown(event||null);
-  // Do not interrupt a visitor who is filling in the form.
-  const root=element('public-inquiry');
-  const form=root.querySelector('form');
-  const dirty=form&&[...form.elements].some(input=>input.name&&((input.type==='checkbox'&&input.checked)||(input.type!=='checkbox'&&input.value)));
-  if(!form||(!dirty&&!root.contains(document.activeElement))){
-   mountGuestInquiry(root,{lang,labels:c,eventId:canApply?event.id:null,onEvent:trackRetreatUsage});
-   lastKey=key;
+  const old=root.querySelector('form');
+  if(!old||mountedEventId!==target){
+   if(old?.querySelector('button[type=submit]')?.disabled===true)return;
+   const draft=old?Object.fromEntries(new FormData(old)):{};
+   if(status==='unavailable'&&!old){root.textContent=({ru:'Форма временно недоступна.',az:'Forma müvəqqəti əlçatan deyil.',en:'Form temporarily unavailable.'}[lang]);}
+   else{
+    mountGuestInquiry(root,{lang,labels:c,eventId:target,onEvent:trackRetreatUsage});
+    if(old&&draft.name){root.querySelector('[name=name]').value=draft.name;root.querySelector('[name=email]').value=draft.email||'';root.querySelector('[data-inquiry-message]').textContent=({ru:'Дата или условия обновились. Проверь их перед отправкой.',az:'Tarix və ya şərtlər yeniləndi. Göndərməzdən əvvəl yoxla.',en:'Date or details changed. Review them before submitting.'}[lang]);}
+    mountedEventId=target;
+   }
   }
+  lastKey=key;
  }
  if(history.length)element('past-events').replaceChildren(...history.map(item=>{
   const article=document.createElement('article'), heading=document.createElement('h3'), day=document.createElement('p'),link=document.createElement('a');
@@ -107,7 +117,8 @@ if(practiceGallery&&galleryTools){
 async function refresh(){
  if(refreshing||document.hidden)return;refreshing=true;
  try{
-  const events=await loadRetreatCalendar();const {event}=retreatLifecycle(events);currentOffer=await readOffer(event?.id);renderCalendar(events,currentOffer);
+  const snapshot=await loadRetreatCalendarSnapshot();const {event}=retreatLifecycle(snapshot.events);
+  currentOffer=await readRetreatOffer(event?.id);renderCalendar(snapshot.events,currentOffer,snapshot.status);
  }finally{refreshing=false;}
 }
 void refresh();addEventListener('focus',refresh);addEventListener('online',refresh);setInterval(refresh,60000);
