@@ -523,3 +523,12 @@ html{scroll-padding-block-end:var(--nav-clearance)}
 .retreat-analytics-consent .actions{display:flex;flex-wrap:wrap;gap:.5rem;}
 .retreat-analytics-pending{position:fixed;z-index:6;inset:auto .75rem calc(4.65rem + env(safe-area-inset-bottom)) .75rem;max-width:30rem;margin:0 auto;background:var(--pine);box-shadow:0 6px 25px #0005;max-height:55vh;overflow:auto;}
 .retreat-analytics-pending:not([open]){position:static;margin:1rem 0;box-shadow:none;}
+
+/* Inter-event home and phase-aware primary actions. */
+.retreat-hero--between .retreat-video-frame{max-height:48vh;overflow:hidden}
+.retreat-hero--between .retreat-video{max-height:48vh;object-fit:contain}
+.retreat-hero--between .retreat-next-status{font-weight:750;color:#f6d995}
+.retreat-hero .retreat-gold,.retreat-hero .retreat-clock .button{background:#e7c982;color:#142820;border-color:#e7c982}
+.retreat-hero .actions .button:not(.retreat-gold){color:#f8efd7;background:#1c3e32;border-color:#a99765}
+.retreat-hero--between .actions{flex-wrap:wrap}
+.panel summary{cursor:pointer;font-weight:650}

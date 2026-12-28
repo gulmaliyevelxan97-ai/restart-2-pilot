@@ -2,10 +2,13 @@
 const id='G-RXVXZ1CV0P';
 const key='restart.retreat.analytics.consent.v1';
 const disabled='ga-disable-'+id;
-const page=new URL('./',import.meta.url).href;
+const appPage=new URL('./',import.meta.url).href;
+const sitePage=new URL('../',import.meta.url).href;
+const page=()=>currentSection==='site'?sitePage:appPage;
+const scope=()=>currentSection==='site'?'website':'retreat';
 const langList=['ru','az','en'];
-const publicSections=new Set(['overview','opening','preparation','programme','mentor','practices','practice','schedule']);
-const allowedEvents=new Set(['retreat_visit','retreat_section_open','retreat_review_play','retreat_review_complete','retreat_push_click','retreat_push_enabled','retreat_push_disabled','retreat_install','retreat_preparation_click']);
+const publicSections=new Set(['site','overview','opening','preparation','programme','mentor','practices','practice','schedule']);
+const allowedEvents=new Set(['retreat_visit','retreat_section_open','retreat_review_play','retreat_review_complete','retreat_push_click','retreat_push_enabled','retreat_push_disabled','retreat_install','retreat_preparation_click','retreat_site_app_click','retreat_site_contact_click','retreat_site_join_click','retreat_inquiry_sent']);
 let consent=null, initialized=false, visited=false, lastSection='', currentSection='', language='ru', settings;
 try{consent=localStorage.getItem(key);}catch{}
 window[disabled]=consent!=='yes';
@@ -33,14 +36,14 @@ function start(){
  window.gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
  window.gtag('consent','update',{analytics_storage:'granted'});
  window.gtag('js',new Date());
- window.gtag('config',id,{send_page_view:false,page_location:page,page_referrer:ref,page_title:'RESTART RETREAT',allow_google_signals:false,allow_ad_personalization_signals:false});
+ window.gtag('config',id,{send_page_view:false,page_location:page(),page_referrer:ref,page_title:'RESTART RETREAT',allow_google_signals:false,allow_ad_personalization_signals:false});
  const script=document.createElement('script');
  script.async=true;script.referrerPolicy='origin';script.src='https://www.googletagmanager.com/gtag/js?id='+id;
  document.head.append(script);
 }
 export function trackRetreatUsage(name,value){
  if(consent!=='yes'||!initialized||window[disabled]||!currentSection||!allowedEvents.has(name))return;
- const data={send_to:id,page_location:page,page_title:'RESTART RETREAT',page_referrer:'',language,app_scope:'retreat',retreat_section:currentSection};
+ const data={send_to:id,page_location:page(),page_title:'RESTART RETREAT',page_referrer:'',language,app_scope:scope(),retreat_section:currentSection};
  if(name==='retreat_review_play'||name==='retreat_review_complete'){
   if(!Number.isInteger(value)||value<1||value>20)return;
   data.review_number=value;
@@ -52,7 +55,7 @@ function record(){
  start();
  if(!visited){
   visited=true;
-  window.gtag('event','page_view',{send_to:id,page_location:page,page_title:'RESTART RETREAT',page_referrer:'',language,app_scope:'retreat'});
+  window.gtag('event','page_view',{send_to:id,page_location:page(),page_title:'RESTART RETREAT',page_referrer:'',language,app_scope:scope()});
   trackRetreatUsage('retreat_visit');
  }
  if(lastSection!==currentSection){lastSection=currentSection;trackRetreatUsage('retreat_section_open');}
@@ -79,7 +82,7 @@ export function initRetreatUsage(){
  if(settings)return;
  settings=document.createElement('details');settings.className='retreat-analytics-consent';
  settings.innerHTML='<summary></summary><p data-note></p><div class="actions"><button type="button" class="cta" data-allow></button><button type="button" data-decline></button></div><p role="status"></p>';
- document.querySelector('.release-footer')?.before(settings);
+ (document.querySelector('.release-footer')||document.querySelector('.footer'))?.before(settings);
  settings.open=consent===null;update();
  settings.querySelector('[data-allow]').addEventListener('click',()=>choose('yes'));
  settings.querySelector('[data-decline]').addEventListener('click',()=>choose('no'));

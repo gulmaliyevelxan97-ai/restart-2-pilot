@@ -1,6 +1,8 @@
+import {renderContinuity,renderBackup,bindDeviceTools} from './device-tools.mjs';
 import {initRetreatUsage,updateRetreatUsage} from './retreat-usage.mjs';
 import {bindRebirthPush} from './rebirth-push.mjs';
-import {loadRetreatCalendar,currentRetreat,calendarPhase,retreatStorage} from './retreat-calendar.mjs';
+import {loadRetreatCalendar,calendarPhase,retreatStorage} from './retreat-calendar.mjs';
+import {retreatLifecycle,selectedRetreatForRoute,isDecemberRebirth} from './retreat-phase.mjs';
 import {watchAppUpdates} from './app-update.mjs';
 import {bindRetreatGuided,renderRetreatGuided} from './retreat-intention.mjs';
 import {bindRetreatOfficial} from './retreat-official.mjs';
@@ -36,6 +38,8 @@ import {localRepository, languages, dateKey, fromDateKey, shiftDate, weekStart, 
 
 const $ = selector => document.querySelector(selector);
 const repo = localRepository();
+const languageFromLink=new URL(location.href).searchParams.get('lang');
+if(languages.includes(languageFromLink))repo.write({lang:languageFromLink});
 const seenReminderKey = 'restart.notification.seen.v1';
 let seenReminders = new Set();
 let activeReminder;
@@ -293,6 +297,7 @@ function path(id) {
  }).join('')}</ol></article>
  ${renderPracticeTrends(current.sessions,lang())}
  ${renderPersonalPlan(lang())}
+ ${renderContinuity(lang(),current.sessions)}
  <form id="goal-form" class="panel"><h2>${t('goal')}</h2><label>${t('goalField')}<input type="number" name="goal" min="1" max="99" value="${current.goal}" required></label><button class="cta">${t('save')}</button></form>
  <article class="panel"><h2>${t('history')}</h2>${history?'<ul class="history">'+history+'</ul>':'<p class="muted">'+t('noSessions')+'</p>'}</article>`;
 }
@@ -350,7 +355,8 @@ function profile() {
  const running = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
  return heading('profile')+`<div class="today-actions"><a class="button" href="#journal">${icon('journal')} ${t('journal')}</a>
  <a class="button" href="#${cloud?.user?'classes':'schedule'}">${icon('schedule')} ${t('schedule')}</a><a class="button" href="#academy">${icon('academy')} ${t('academyTab')}</a></div><p class="muted">${t(cloud?.user?'cloudNetworkNote':'localNote')}</p>
- ${cloudConfig?`<p><a class="button" href="#account">${t('account')}</a></p>`:''}
+ ${cloudConfig?`<p><a class="button" href="#account">${t('account')}</a></p>`:`<p><a class="button" href="../participants/?lang=${lang()}">${tr(['Личный кабинет участника','İştirakçının şəxsi kabineti','Participant account'])}</a></p>`}
+ ${!cloud?.user?renderBackup(lang()):''}
  ${cloud?.user && !cloud.user.is_anonymous ? `<div class="actions"><a class="button" href="#retreat-programme">${t('retreat-programme')}</a>
  <a class="button" href="#retreat-forms">${t('retreat-forms')}</a>
  <a class="button" href="#retreat-request">${t('retreat-request')}</a>
@@ -437,19 +443,18 @@ function setActive(active) {
 }
 
 const week = selectedDate => renderWeeklyProgram({lang:lang(),sessions:state().sessions,selectedDate});
-let retreatCalendar=[];
-const selectedRetreat=()=>retreatCalendar.find(event=>event.id===new URL(location.href).searchParams.get('retreat')) ??
- currentRetreat(retreatCalendar);
+let retreatCalendar=[],retreatCalendarLoaded=false;
+const selectedRetreat=()=>selectedRetreatForRoute(retreatCalendar,new URL(location.href).searchParams.get('retreat'),route().name==='retreat'?route().id:'');
 const retreat = section => {
  const event=selectedRetreat();
  if (!event && ['intention','letter','after','opening'].includes(section)) section='';
  const storage=retreatStorage(localStorage,event);
  const session=retreatStorage(sessionStorage,event);
  return renderRetreatExperience(lang(),{
-  section,event,esc,storage,session,
+  section,event,esc,storage,session,calendarLoaded:retreatCalendarLoaded,
   history:retreatCalendar.filter(row=>row.id!==event?.id && calendarPhase(row)==='ended'),
   letter: section==='letter' ? renderRetreatLetter(lang(),esc,storage) : '',
-  preparation: (section==='opening' || (section==='preparation' && event?.title==='RESTART RETREAT — REBIRTH EXPERIENCE')) ? renderRetreatPreparation(lang(),esc,storage,false,{},event?.title==='RESTART RETREAT — REBIRTH EXPERIENCE') : '',
+  preparation: (section==='opening' || (section==='preparation' && isDecemberRebirth(event))) ? renderRetreatPreparation(lang(),esc,storage,false,{},isDecemberRebirth(event)) : '',
   reflection: section==='after' ? renderRetreatGuided(lang(),'reflection',esc,session)+renderRetreatPreparation(lang(),esc,storage,true) : '',
   signedIn: Boolean(cloud?.user && !cloud.user.is_anonymous),
   intention: section==='intention' ? renderRetreatGuided(lang(),'intention',esc,session)+(!cloud?.user && readRetreatIntention(session)?renderRetreatIntention(lang(),readRetreatIntention(session),esc):'') : ''
@@ -612,6 +617,7 @@ function render() {
  bindRetreatOfficial(screen,lang(),event);
  bindRebirthPush(screen,lang());
  bindRetreatCover(screen,lang());
+ bindDeviceTools(screen,{lang:lang(),repo,refresh:render});
  const retreatOutlet = document.getElementById('retreat-mentor-outlet');
  if (retreatOutlet) {
   const user = cloud?.user;
@@ -695,6 +701,7 @@ $('#language').addEventListener('change', async event=>{
    return;
   }
  } else repo.write({lang:selection});
+ const localeUrl=new URL(location.href);if(localeUrl.searchParams.has('lang')){localeUrl.searchParams.set('lang',selection);history.replaceState(history.state,'',localeUrl.href);}
  render();
  if (inputs) for (const [name,value] of inputs) {
   const field = document.getElementById(form.id)?.elements.namedItem(name);
@@ -934,10 +941,10 @@ async function refreshRetreatCalendar() {
  try {
   const events=await loadRetreatCalendar();
   if (route().name==='retreat' && screen.querySelector('textarea:focus')) return;
-  const changed=JSON.stringify(events)!==JSON.stringify(retreatCalendar);
-  retreatCalendar=events;
+  const changed=!retreatCalendarLoaded || JSON.stringify(events)!==JSON.stringify(retreatCalendar);
+  retreatCalendar=events;retreatCalendarLoaded=true;
   const selected=selectedRetreat();
-  const phase=selected && calendarPhase(selected);
+  const phase=selected ? calendarPhase(selected) : retreatLifecycle(events).phase;
   if (route().name==='retreat' && (changed || phase!==displayedPhase)) render();
   displayedPhase=phase;
  } finally {

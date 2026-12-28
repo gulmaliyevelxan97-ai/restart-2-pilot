@@ -9,13 +9,14 @@ export async function rebirthPushCall(data,accessToken){
 }
 const storageKey='restart.rebirth.push.v1';
 const copy={
- ru:['Уведомления ретрита','Получай важные объявления REBIRTH EXPERIENCE без регистрации. Подписка добровольная.','Включить уведомления','Отключить уведомления','Проверяем…','Уведомления включены на этом устройстве.','Уведомления не подключены.','Разреши уведомления в настройках браузера.','Открой приложение в Samsung Internet или Chrome. На iPhone добавь приложение на экран «Домой».','Не удалось подключиться. Попробуй ещё раз.','Код устройства для теста основателем','Скопировать код','Код скопирован','Обнови приложение и попробуй ещё раз.'],
- az:['Retrit bildirişləri','Qeydiyyatsız REBIRTH EXPERIENCE elanlarını al. Abunə könüllüdür.','Bildirişləri aktiv et','Bildirişləri söndür','Yoxlanılır…','Bu cihazda bildirişlər aktivdir.','Bildirişlər aktiv deyil.','Brauzer ayarlarında bildirişlərə icazə ver.','Samsung Internet və ya Chrome-da aç. iPhone-da tətbiqi ana ekrana əlavə et.','Bağlantı alınmadı. Yenidən cəhd et.','Təsisçinin sınağı üçün cihaz kodu','Kodu kopyala','Kod kopyalandı','Tətbiqi yenilə və təkrar yoxla.'],
- en:['Retreat notifications','Receive REBIRTH EXPERIENCE announcements without an account. Opt-in only.','Enable notifications','Disable notifications','Checking…','Notifications are enabled on this device.','Notifications are not enabled.','Allow notifications in browser settings.','Open in Samsung Internet or Chrome. On iPhone, add the app to your Home Screen.','Could not connect. Try again.','Device code for the founder’s test','Copy code','Code copied','Update the app and try again.']
+ ru:['Уведомления ретрита','Получай важные объявления RESTART RETREAT без регистрации. Подписка добровольная.','Включить уведомления','Отключить уведомления','Проверяем…','Уведомления включены на этом устройстве.','Уведомления не подключены.','Разреши уведомления в настройках браузера.','Открой приложение в Samsung Internet или Chrome. На iPhone добавь приложение на экран «Домой».','Не удалось подключиться. Попробуй ещё раз.','Код устройства для теста основателем','Скопировать код','Код скопирован','Обнови приложение и попробуй ещё раз.'],
+ az:['Retrit bildirişləri','Qeydiyyatsız RESTART RETREAT elanlarını al. Abunə könüllüdür.','Bildirişləri aktiv et','Bildirişləri söndür','Yoxlanılır…','Bu cihazda bildirişlər aktivdir.','Bildirişlər aktiv deyil.','Brauzer ayarlarında bildirişlərə icazə ver.','Samsung Internet və ya Chrome-da aç. iPhone-da tətbiqi ana ekrana əlavə et.','Bağlantı alınmadı. Yenidən cəhd et.','Təsisçinin sınağı üçün cihaz kodu','Kodu kopyala','Kod kopyalandı','Tətbiqi yenilə və təkrar yoxla.'],
+ en:['Retreat notifications','Receive RESTART RETREAT announcements without an account. Opt-in only.','Enable notifications','Disable notifications','Checking…','Notifications are enabled on this device.','Notifications are not enabled.','Allow notifications in browser settings.','Open in Samsung Internet or Chrome. On iPhone, add the app to your Home Screen.','Could not connect. Try again.','Device code for the founder’s test','Copy code','Code copied','Update the app and try again.']
 };
 function identity(create=false){
  const raw=localStorage.getItem(storageKey);
- if(raw){const value=JSON.parse(raw);if(/^[0-9a-f-]{36}$/i.test(value.id)&&/^[a-f0-9]{64}$/.test(value.token))return value;}
+ if(raw){let value;try{value=JSON.parse(raw);}catch{}
+ if(value&&/^[0-9a-f-]{36}$/i.test(value.id)&&/^[a-f0-9]{64}$/.test(value.token))return value;}
  if(!create)return null;
  const value={id:crypto.randomUUID(),token:[...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('')};
  localStorage.setItem(storageKey,JSON.stringify(value));return value;
