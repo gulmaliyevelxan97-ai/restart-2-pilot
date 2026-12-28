@@ -2,8 +2,8 @@ import {applySiteLanguage} from './retreat-copy.mjs?v=2026.12.19.12';
 import {loadRetreatCalendarSnapshot,readRetreatOffer,retreatDateFormat,calendarPhase} from './app/retreat-calendar.mjs?v=2026.12.29.5';
 import {retreatLifecycle,isJanuaryRetreat} from './app/retreat-phase.mjs?v=2026.12.29.5';
 import {bindRetreatOfficial,renderRetreatHeroClock} from './app/retreat-official.mjs';
-import {publicCopy} from './app/public-copy.mjs';
-import {mountGuestInquiry} from './app/guest-inquiry.mjs?v=2026.12.29.5';
+import {publicCopy} from './app/public-copy.mjs?v=2026.12.29.7';
+import {mountGuestInquiry} from './app/guest-inquiry.mjs?v=2026.12.29.7';
 import {initRetreatUsage,updateRetreatUsage,trackRetreatUsage} from './app/retreat-usage.mjs';
 
 const lang=['ru','az','en'].includes(new URL(location.href).searchParams.get('lang'))?new URL(location.href).searchParams.get('lang'):'ru';
@@ -100,7 +100,7 @@ function renderCalendar(events,offer,status="online"){
    if(status==='unavailable'&&!old){root.textContent=({ru:'Форма временно недоступна.',az:'Forma müvəqqəti əlçatan deyil.',en:'Form temporarily unavailable.'}[lang]);}
    else{
     mountGuestInquiry(root,{lang,labels:c,eventId:target,onEvent:trackRetreatUsage});
-    if(old&&draft.name){root.querySelector('[name=name]').value=draft.name;root.querySelector('[name=email]').value=draft.email||'';root.querySelector('[data-inquiry-message]').textContent=({ru:'Дата или условия обновились. Проверь их перед отправкой.',az:'Tarix və ya şərtlər yeniləndi. Göndərməzdən əvvəl yoxla.',en:'Date or details changed. Review them before submitting.'}[lang]);}
+    if(old&&draft.name){root.querySelector('[name=name]').value=draft.name;root.querySelector('[name=phone]').value=draft.phone||'';root.querySelector('[data-inquiry-message]').textContent=({ru:'Дата или условия обновились. Проверь их перед отправкой.',az:'Tarix və ya şərtlər yeniləndi. Göndərməzdən əvvəl yoxla.',en:'Date or details changed. Review them before submitting.'}[lang]);}
     mountedEventId=target;
    }
   }

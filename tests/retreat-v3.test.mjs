@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {retreatLifecycle,selectedRetreatForRoute,practiceOfDay,isDecemberRebirth} from '../app/retreat-phase.mjs';
-import {inquiryInput} from '../app/guest-inquiry.mjs';
+import {inquiryInput,normalizeInquiryPhone} from '../app/guest-inquiry.mjs';
 import {publicCopy} from '../app/public-copy.mjs';
 const past={id:'a',title:'RESTART RETREAT — REBIRTH EXPERIENCE',arrives_at:'2026-12-26T14:00:00+04:00',starts_at:'2026-12-26T16:00:00+04:00',ends_at:'2026-12-27T12:00:00+04:00',registration_open:false};
 const future={id:'b',title:'New retreat',arrives_at:'2027-01-16T14:00:00+04:00',starts_at:'2027-01-16T16:00:00+04:00',ends_at:'2027-01-17T12:00:00+04:00',registration_open:true};
@@ -12,8 +12,9 @@ test('live transition and end boundary',()=>{assert.equal(retreatLifecycle([futu
 test('explicit archived route and previously shared deep link remain valid',()=>{assert.equal(selectedRetreatForRoute([past,future],'a','',now),past);assert.equal(selectedRetreatForRoute([past],'','after',now),past);});
 test('only exact historical REBIRTH edition gets its old price and programme',()=>{assert.equal(isDecemberRebirth(past),true);assert.equal(isDecemberRebirth({...future,title:past.title}),false);});
 test('daily practice changes at Baku midnight and uses approved catalog',()=>{const a=practiceOfDay(new Date('2026-12-29T19:59:59Z')),b=practiceOfDay(new Date('2026-12-29T20:00:00Z'));assert.notEqual(a,b);assert.ok(['yoga','meditation','breathing','strength','mobility','recovery'].includes(b));});
-test('valid and normalized inquiry data',()=>{assert.deepEqual(inquiryInput({name:' User ',email:' USER@Example.com ',consent:'yes'}),{name:'User',email:'user@example.com'});});
-test('inquiries reject invalid email, absent consent, control chars, honeypot',()=>{for(const values of [{name:'a',email:'invalid',consent:'yes'},{name:'a',email:'a@b.co'},{name:'a\nX',email:'a@b.co',consent:'yes'},{name:'a',email:'a@b.co',consent:'yes',website:'bot'}]) assert.equal(inquiryInput(values),null);});
+test('valid and normalized phone inquiry data',()=>{assert.deepEqual(inquiryInput({name:' Test   Person ',phone:'(051) 234-56-78',consent:'yes'}),{name:'Test Person',phone:'+994512345678'});});
+test('international and Azerbaijan domestic forms normalize consistently',()=>{for(const value of ['+994 51 234 56 78','0512345678','00994512345678'])assert.equal(normalizeInquiryPhone(value),'+994512345678');assert.equal(normalizeInquiryPhone('+1 (202) 555-0101'),'+12025550101');});
+test('inquiries reject invalid phone, absent consent, control chars, honeypot and incomplete names',()=>{for(const values of [{name:'Test Person',phone:'invalid',consent:'yes'},{name:'Test Person',phone:'+994512345678'},{name:'Test\nPerson',phone:'+994512345678',consent:'yes'},{name:'Test Person',phone:'+994512345678',consent:'yes',website:'bot'},{name:'Test',phone:'+994512345678',consent:'yes'},{name:'Test Person',phone:'+99451',consent:'yes'},{name:'Test Person',phone:'512345678',consent:'yes'},{name:'Test Person',phone:'+9945123456789999',consent:'yes'}]) assert.equal(inquiryInput(values),null);});
 test('public copy has full key parity across all languages',()=>{for(const lang of ['az','en'])assert.deepEqual(Object.keys(publicCopy[lang]).sort(),Object.keys(publicCopy.ru).sort());});
 import {continuityPlan,cleanBackup,mergeBackup} from '../app/device-tools.mjs';
 test('continuity durations 7 14 30 use date sequence and approved practices',()=>{for(const n of [7,14,30]){const steps=continuityPlan('2026-12-29',n);assert.equal(steps.length,n);assert.equal(steps[0].date,'2026-12-29');assert.equal(new Set(steps.map(x=>x.date)).size,n);}});

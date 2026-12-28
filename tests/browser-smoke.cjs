@@ -24,7 +24,7 @@ const upcoming={id:'33333333-3333-4333-8333-333333333333',title:'Future test ret
   let body=null;
   if(url.includes('restart_retreat_calendar_public'))body=calendar;
   else if(url.includes('restart_retreat_offers'))body=[{price_azn:99,capacity:8,whatsapp_url:null}];
-  else if(url.includes('restart_submit_guest_inquiry')){submitPayload=r.request().postDataJSON();body=true;}
+  else if(url.includes('restart_submit_guest_phone_inquiry')){submitPayload=r.request().postDataJSON();body=true;}
   else if(url.includes('restart_guest_inquiry_access')){if(r.request().postDataJSON().p_cancel)inquiryStatus='cancelled';body=inquiryStatus;}
   else if(url.includes('restart-rebirth-guest-push'))body={subscribed:false};
   return r.fulfill({status:200,headers:{...cors,'content-type':'application/json'},body:JSON.stringify(body)});
@@ -43,9 +43,9 @@ const upcoming={id:'33333333-3333-4333-8333-333333333333',title:'Future test ret
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'site overflow '+lang);
  }
  await page.goto(base+'/?lang=ru');await page.locator('#public-inquiry form').waitFor();
- await page.locator('[name=name]').fill('Smoke test');await page.locator('[name=email]').fill('smoke@example.invalid');await page.locator('[name=consent]').check();
+ await page.locator('[name=name]').fill('Smoke test');await page.locator('[name=phone]').fill('+1 202 555 0101');await page.locator('[name=consent]').check();
  await page.locator('[data-inquiry-form] button').click();await page.locator('[data-status-cancel]').waitFor();
- assert.equal(submitPayload.p_event,null);assert.equal(submitPayload.p_consent,true);assert.match(submitPayload.p_receipt,/^[a-f0-9]{64}$/);
+ assert.equal(submitPayload.p_phone,'+12025550101');assert.ok(!('p_email' in submitPayload));assert.equal(submitPayload.p_event,null);assert.equal(submitPayload.p_consent,true);assert.match(submitPayload.p_receipt,/^[a-f0-9]{64}$/);
  await page.locator('[data-status-cancel]').click();await page.waitForFunction(()=>document.querySelector('[data-status-message]').textContent==='Отменена');
  await page.goto(base+'/app/?lang=az#retreat');await page.locator('.retreat-hero--between').waitFor();
  await page.waitForFunction(()=>document.querySelector('.retreat-next-status').textContent.includes('dəqiqləşdirilir'));

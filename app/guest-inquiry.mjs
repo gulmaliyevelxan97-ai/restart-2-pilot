@@ -1,5 +1,5 @@
 // Guest enquiries: a random device-held receipt acts only as a capability for status/cancellation.
-// No email or name is sent to analytics. No payment or reservation is implied.
+// No phone or name is sent to analytics. No payment or reservation is implied.
 const endpoint='https://lpsudmemxqkywkpixgae.supabase.co/rest/v1/rpc/';
 const key='sb_publishable_TF8t3aEV8EJWoVVCyKKrFA_tLo_-0e0';
 const storage='restart.guest.inquiry.receipt.v1';
@@ -8,9 +8,19 @@ const statusLabels={
  az:{title:'Müraciətim',check:'Statusu yoxla',cancel:'Müraciəti ləğv et',forget:'Kodu cihazdan sil',new:'Yeni müraciət',receipt:'Müraciətin şəxsi kodu (başqaları ilə paylaşma)',missing:'Müraciət tapılmadı',pending:'Baxılır',confirmed:'Təsdiqlənib',waitlist:'Gözləmə siyahısı',paid:'Ödəniş təşkilatçı tərəfindən təsdiqlənib',cancelled:'Ləğv edilib',completed:'Tamamlanıb',declined:'Rədd edilib',restore:'Kodla bərpa et',confirm:'Bu müraciəti ləğv edək?'},
  en:{title:'My inquiry',check:'Check status',cancel:'Cancel inquiry',forget:'Remove code from this device',new:'New inquiry',receipt:'Private inquiry code (do not share)',missing:'Inquiry not found',pending:'Pending review',confirmed:'Confirmed',waitlist:'Waitlist',paid:'Payment confirmed by organizer',cancelled:'Cancelled',completed:'Completed',declined:'Declined',restore:'Recover with code',confirm:'Cancel this inquiry?'}
 };
+// Canonical E.164; accept common Azerbaijani domestic format and 00 international prefix.
+export function normalizeInquiryPhone(value){
+ const raw=String(value??'').trim();
+ if(raw.length>40||!/^[+0-9 ()-]+$/.test(raw))return null;
+ let phone=raw.replace(/[ ()-]/g,'');
+ if(/^00[1-9]/.test(phone))phone='+'+phone.slice(2);
+ if(/^0[0-9]{9}$/.test(phone))phone='+994'+phone.slice(1);
+ if(!/^\+[1-9][0-9]{7,14}$/.test(phone)||phone.startsWith('+994')&&!/^\+994[0-9]{9}$/.test(phone))return null;
+ return phone;
+}
 export function inquiryInput(values){
- const name=String(values.name||'').trim(), email=String(values.email||'').trim().toLowerCase();
- return name.length>0&&name.length<=100&&!/[\u0000-\u001f\u007f]/.test(name)&&email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&values.consent==='yes'&&!values.website?{name,email}:null;
+ const raw=String(values.name||''),name=raw.trim().replace(/\s+/g,' '),phone=normalizeInquiryPhone(values.phone);
+ return name.length>=3&&name.length<=100&&name.includes(' ')&&!/[\u0000-\u001f\u007f]/.test(raw)&&phone&&values.consent==='yes'&&!values.website?{name,phone}:null;
 }
 async function rpc(name,body){
  const response=await fetch(endpoint+name,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(15000)});
@@ -24,7 +34,7 @@ export function mountGuestInquiry(root,{lang='ru',labels,eventId=null,onEvent=()
  if(!root)return;
  const s=statusLabels[lang]||statusLabels.ru;
  let receipt=read(), sending=false;
- root.innerHTML='<form data-inquiry-form><label>'+labels.name+'<input name="name" autocomplete="given-name" required maxlength="100"></label><label>'+labels.email+'<input name="email" autocomplete="email" type="email" required maxlength="254"></label><label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><label class="inquiry-consent"><input type="checkbox" name="consent" value="yes" required><span>'+labels.consent+' <a href="./privacy/'+(lang==='ru'?'':lang+'/')+'">'+labels.privacy+'</a></span></label><button class="button" type="submit">'+labels.send+'</button><p role="status" data-inquiry-message></p></form><details data-inquiry-status><summary>'+s.title+'</summary><p><label>'+s.receipt+'<input type="text" data-inquiry-code autocomplete="off" spellcheck="false" maxlength="64"></label></p><div class="hero-actions"><button class="button secondary-button" type="button" data-status-check>'+s.check+'</button><button class="button secondary-button" type="button" data-status-cancel hidden>'+s.cancel+'</button><button class="button secondary-button" type="button" data-status-forget>'+s.forget+'</button></div><p role="status" data-status-message></p></details>';
+ root.innerHTML='<form data-inquiry-form><label>'+labels.name+'<input name="name" autocomplete="name" required maxlength="100"></label><label>'+labels.phone+'<input name="phone" autocomplete="tel" type="tel" inputmode="tel" placeholder="+994 50 000 00 00" required maxlength="40" aria-describedby="inquiry-phone-hint"><small id="inquiry-phone-hint">'+labels.phoneHelp+'</small></label><label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><label class="inquiry-consent"><input type="checkbox" name="consent" value="yes" required><span>'+labels.consent+' <a href="./privacy/'+(lang==='ru'?'':lang+'/')+'">'+labels.privacy+'</a></span></label><button class="button" type="submit">'+labels.send+'</button><p role="status" data-inquiry-message></p></form><details data-inquiry-status><summary>'+s.title+'</summary><p><label>'+s.receipt+'<input type="text" data-inquiry-code autocomplete="off" spellcheck="false" maxlength="64"></label></p><div class="hero-actions"><button class="button secondary-button" type="button" data-status-check>'+s.check+'</button><button class="button secondary-button" type="button" data-status-cancel hidden>'+s.cancel+'</button><button class="button secondary-button" type="button" data-status-forget>'+s.forget+'</button></div><p role="status" data-status-message></p></details>';
  const q=sel=>root.querySelector(sel);
  const form=q('form'),message=q('[data-inquiry-message]'),code=q('[data-inquiry-code]'),status=q('[data-status-message]'),cancel=q('[data-status-cancel]');
  code.value=validReceipt(receipt)?receipt:'';
@@ -36,9 +46,9 @@ export function mountGuestInquiry(root,{lang='ru',labels,eventId=null,onEvent=()
   if(!values){message.textContent=labels.invalid;return;}
   sending=true;const button=form.querySelector('button');button.disabled=true;message.textContent=labels.sending;
   try{
-   const payload=JSON.stringify([eventId,values.name,values.email]);
+   const payload=JSON.stringify([eventId,values.name,values.phone]);
    if(!retryReceipt||retryPayload!==payload){retryReceipt=randomReceipt();retryPayload=payload;}
-   const result=await rpc('restart_submit_guest_inquiry',{p_event:eventId,p_name:values.name,p_email:values.email,p_receipt:retryReceipt,p_consent:true});
+   const result=await rpc('restart_submit_guest_phone_inquiry',{p_event:eventId,p_name:values.name,p_phone:values.phone,p_receipt:retryReceipt,p_consent:true});
    if(result!==true)throw Error('not saved');
    receipt=retryReceipt;retryReceipt=null;retryPayload=null;save(receipt);code.value=receipt;form.reset();q('[data-inquiry-status]').open=true;status.textContent=s.pending;cancel.hidden=false;message.textContent=labels.success;onEvent('retreat_inquiry_sent');
   }catch{message.textContent=labels.fail;}finally{sending=false;button.disabled=false;}

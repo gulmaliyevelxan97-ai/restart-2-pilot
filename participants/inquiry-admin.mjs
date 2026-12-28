@@ -6,13 +6,14 @@ const labels={
  az:{title:'RESTART RETREAT müraciətləri',intro:'Açıq saytdan gələn müraciətlər. Yeri və ödənişi yalnız faktiki razılaşmadan sonra təsdiq edin. Limit təsdiqlənmiş müraciətləri və retritə girişi olan iştirakçıları əhatə edir.',offer:'Növbəti retritin şərtləri',choose:'Retriti seçin',price:'Qiymət (AZN, istəyə bağlı)',capacity:'Ümumi yer limiti',whatsapp:'Təsdiqlənmiş WhatsApp keçidi (https://wa.me/…)',save:'Şərtləri saxla',refresh:'Yenilə',noEvents:'Yeni retriti təqvimdə dərc edin, sonra burada şərtləri təyin edin.',empty:'Müraciət yoxdur.',error:'Məlumat yüklənmədi və ya saxlanmadı. Giriş hüququnu və yer limitini yoxlayın.',saved:'Saxlanıldı',interest:'Növbəti retritə maraq',name:'Ad',email:'E-poçt',status:'Status',date:'Tarix',pending:'Baxılır',confirmed:'Təsdiqlənib',waitlist:'Gözləmə siyahısı',paid:'Ödənilib',cancelled:'Ləğv edilib',completed:'Tamamlanıb',declined:'Rədd edilib',confirmPaid:'Ödənişin faktiki alındığını təsdiq edirsiniz?',confirm:'Status dəyişikliyini təsdiq edirsiniz?'},
  en:{title:'RESTART RETREAT inquiries',intro:'Inquiries from the public website. Confirm attendance and payment only after actual agreement. Capacity includes confirmed inquiries and admitted participants.',offer:'Upcoming retreat details',choose:'Select retreat',price:'Price (AZN, optional)',capacity:'Total capacity (optional)',whatsapp:'Confirmed WhatsApp link (https://wa.me/…)',save:'Save details',refresh:'Refresh',noEvents:'Publish a new retreat in the calendar to configure its details here.',empty:'No inquiries.',error:'Unable to load or save. Check access and capacity.',saved:'Saved',interest:'Interest in the next retreat',name:'Name',email:'Email',status:'Status',date:'Date',pending:'Pending review',confirmed:'Confirmed',waitlist:'Waitlist',paid:'Paid',cancelled:'Cancelled',completed:'Completed',declined:'Declined',confirmPaid:'Confirm that payment was actually received?',confirm:'Confirm status change?'}
 };
+const phoneCopy={ru:['Телефон','Написать в WhatsApp','Позвонить','Если участник также получил кабинет по email, проверь дубликаты: контакты разных типов не объединяются без подтверждения.'],az:['Telefon','WhatsApp-da yaz','Zəng et','İştirakçı e-poçtla kabinet də alıbsa, təkrarları yoxla: müxtəlif əlaqə növləri təsdiqsiz birləşdirilmir.'],en:['Phone','Message on WhatsApp','Call','If a participant also has an email account, review duplicates: different contact types are not merged without confirmation.']};
 const states=['pending','confirmed','waitlist','paid','cancelled','completed','declined'];
 export function hideInquiryAdmin(){for(const id of ['guest-inquiry-admin','owner-calendar-admin','owner-programme-admin']){const root=document.getElementById(id);if(root){const clean=root.cloneNode(false);clean.hidden=true;root.replaceWith(clean);}}}
 export async function mountInquiryAdmin(client,lang,current,user){
  hideInquiryAdmin();
  const root=document.getElementById('guest-inquiry-admin');if(!root)return;
  const {data:owner,error:roleError}=await client.rpc('restart_push_owner');if(roleError||owner!==true||!current())return;
- const c=labels[lang]||labels.ru;root.hidden=false;
+ const c=labels[lang]||labels.ru, phoneLabels=phoneCopy[lang]||phoneCopy.ru;root.hidden=false;
  const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
  const calendar=document.getElementById('owner-calendar-admin');
  if(calendar&&user){calendar.hidden=false;void retreatCalendarEditor({outlet:calendar,client,user,lang,current,esc}).catch(()=>{if(current())calendar.textContent=c.error;});}
@@ -29,7 +30,7 @@ export async function mountInquiryAdmin(client,lang,current,user){
    if(!current())return;if(offers.error)throw Error('read');
    const future=events.filter(v=>Date.parse(v.ends_at)>Date.now());
    selected=events.some(e=>e.id===selected)?selected:future[0]?.id||events.at(-1)?.id||'';
-   let request=client.from('restart_retreat_inquiries').select('id,event_id,full_name,email,status,created_at').order('created_at',{ascending:false}).limit(250);
+   let request=client.from('restart_retreat_inquiries').select('id,event_id,full_name,email,phone,status,created_at').order('created_at',{ascending:false}).limit(250);
    if(scope==='event'&&selected)request=request.eq('event_id',selected);
    const [query,roster]=await Promise.all([request,selected?client.rpc('restart_retreat_roster_summary',{p_event:selected}):Promise.resolve({data:null})]);
    if(!current())return;if(query.error)throw Error('read');
@@ -54,9 +55,16 @@ export async function mountInquiryAdmin(client,lang,current,user){
      }catch{if(current())root.querySelector('[role=status]').textContent=c.error;}finally{busy=false;button.disabled=false;}
     };
    }else offer.textContent=c.noEvents;
+   const contact=row=>{
+    if(typeof row.phone==='string'&&/^\+[1-9][0-9]{7,14}$/.test(row.phone)){
+     const number=esc(row.phone);
+     return '<p>'+esc(phoneLabels[0])+': '+number+'</p><p><a href="https://wa.me/'+number.slice(1)+'" target="_blank" rel="noopener noreferrer">'+esc(phoneLabels[1])+'</a> · <a href="tel:'+number+'">'+esc(phoneLabels[2])+'</a></p>';
+    }
+    return '<p>'+esc(row.email||'—')+'</p>';
+   };
    const rows=query.data;
    const counts=Object.fromEntries(states.map(s=>[s,rows.filter(r=>r.status===s).length]));
-   items.innerHTML='<p>'+esc(rosterCopy[6])+'</p><p>'+states.map(s=>esc(c[s])+': '+counts[s]).join(' · ')+'</p>'+(rows.length?rows.map(row=>'<article class="guest-inquiry-row"><strong>'+esc(row.full_name)+'</strong><p>'+esc(row.email)+'</p><p>'+esc(events.find(e=>e.id===row.event_id)?.title||c.interest)+' · '+esc(new Date(row.created_at).toLocaleDateString(lang,{timeZone:'Asia/Baku'}))+'</p><form data-row="'+esc(row.id)+'" data-original="'+esc(row.status)+'"><label>'+c.status+'<select name="status">'+states.map(s=>'<option value="'+s+'"'+(row.status===s?' selected':'')+'>'+c[s]+'</option>').join('')+'</select></label><button>'+c.save+'</button></form></article>').join(''):'<p>'+c.empty+'</p>');
+   items.innerHTML='<p>'+esc(rosterCopy[6])+'</p><p>'+esc(phoneLabels[3])+'</p><p>'+states.map(s=>esc(c[s])+': '+counts[s]).join(' · ')+'</p>'+(rows.length?rows.map(row=>'<article class="guest-inquiry-row"><strong>'+esc(row.full_name)+'</strong>'+contact(row)+'<p>'+esc(events.find(e=>e.id===row.event_id)?.title||c.interest)+' · '+esc(new Date(row.created_at).toLocaleDateString(lang,{timeZone:'Asia/Baku'}))+'</p><form data-row="'+esc(row.id)+'" data-original="'+esc(row.status)+'"><label>'+c.status+'<select name="status">'+states.map(s=>'<option value="'+s+'"'+(row.status===s?' selected':'')+'>'+c[s]+'</option>').join('')+'</select></label><button>'+c.save+'</button></form></article>').join(''):'<p>'+c.empty+'</p>');
    items.querySelectorAll('form').forEach(form=>form.onsubmit=async e=>{
     e.preventDefault();if(busy)return;const status=new FormData(form).get('status');
     if(status===form.dataset.original)return;

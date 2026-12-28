@@ -1,4 +1,4 @@
-import {mountInquiryAdmin,hideInquiryAdmin} from './inquiry-admin.mjs?v=2026.12.29.5';
+import {mountInquiryAdmin,hideInquiryAdmin} from './inquiry-admin.mjs?v=2026.12.29.7';
 import {mountRebirthAdmin,hideRebirthAdmin} from './rebirth-push-admin.mjs';
 import {addPrivateNotes} from './private-notes.mjs';
 import {notifications} from './notifications.mjs?v=2026.12.01.4';
