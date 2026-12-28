@@ -6,7 +6,7 @@ import {participantLanguage,localize,translateParticipant} from './locale.mjs?v=
 import {retreatOfficialClock} from '../app/retreat-official.mjs';
 import {renderRetreatPreparation,bindRetreatPreparation} from '../app/retreat-preparation.mjs';
 import {loadRetreatCalendar,currentRetreat,calendarPhase,retreatDateFormat,retreatStorage} from '../app/retreat-calendar.mjs';
-import {retreatLifecycle} from '../app/retreat-phase.mjs';
+import {retreatLifecycle,usesWhiteFormat,isJanuaryRetreat} from '../app/retreat-phase.mjs';
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm';
 
 const supabasePublicKey="sb_publishable_TF8t3aEV8EJWoVVCyKKrFA_tLo_-0e0";
@@ -28,6 +28,7 @@ el('participant-language').onchange=()=>{
  const localeUrl=new URL(location.href);if(localeUrl.searchParams.has('lang')){localeUrl.searchParams.set('lang',language);history.replaceState(history.state,'',localeUrl.href);}
  translateParticipant(language);
  guestAccessCopy();
+ googleStatusCopy();
  renderEventHeader();
  renderMentorInviteCopy();
  if(!el('account').hidden){
@@ -55,10 +56,10 @@ const previewCopy={
 };
 function renderPublicPreview(event, phase){
  const preview=el('retreat-preview');
- preview.hidden=!event || phase==='ended' || (Date.parse(event.starts_at)!==Date.parse(announcedEdition.starts_at) || event.title!==announcedEdition.title);
+ preview.hidden=!event || phase==='ended' || (!isJanuaryRetreat(event)&&(Date.parse(event.starts_at)!==Date.parse(announcedEdition.starts_at) || event.title!==announcedEdition.title));
  if(preview.hidden) return;
  ['preview-title','preview-practice','preview-dress','preview-access'].forEach((id,i)=>{
-  el(id).textContent=previewCopy[language][i];
+  el(id).textContent=isJanuaryRetreat(event)&&i===1?({ru:'Йога, медитация, шавасана, звукотерапия, чайная церемония, FREEDOM и духовные танцы. Два дня, ночёвка по желанию.',az:'Yoqa, meditasiya, şavasana, səs terapiyası, çay mərasimi, FREEDOM və ruhani rəqslər. İki gün, gecələmək istəyə bağlıdır.',en:'Yoga, meditation, shavasana, sound therapy, tea ceremony, FREEDOM and spiritual dance. Two days, overnight stay optional.'}[language]):previewCopy[language][i];
  });
 }
 const calendarPromise=loadRetreatCalendar();
@@ -69,7 +70,7 @@ const eventCopy={
  en:{arrives:'Arrival',starts:'Opening',ends:'End',baku:'Baku time',provisional:'provisional times',pending:'Dates will appear once published by the organizer.',countdown:'Until opening',units:['d','h','min','s']}
 };
 function updateRetreatCountdown(){
- if(!featuredRetreat) return;
+ if(!featuredRetreat||featuredRetreat.preliminary) return;
  const clock=retreatOfficialClock(new Date(),featuredRetreat);
  if(clock.phase==='ended') renderPublicPreview(featuredRetreat,clock.phase);
  const active=clock.phase==='countdown';
@@ -86,7 +87,7 @@ function renderEventHeader(){
  const event=featuredRetreat;
  const text=eventCopy[language];
  const dateFormatter=retreatDateFormat(language);
- el('participant-edition').textContent=event?.title.replace(/^RESTART RETREAT\s*[—–-]\s*/i,'') || 'RESTART RETREAT';
+ el('participant-edition').textContent=isJanuaryRetreat(event)?'RESTART RETREAT · '+retreatDateFormat(language,false).format(new Date(event.starts_at)):event?.title.replace(/^RESTART RETREAT\s*[—–-]\s*/i,'') || 'RESTART RETREAT';
  renderPublicPreview(event,event && calendarPhase(event));
  const access=el('event-access-status');
  access.hidden=event!==announcedEdition;
@@ -140,16 +141,26 @@ function clearGoogleFlow(){
  sessionStorage.removeItem(oauthKey);
  sessionStorage.removeItem(oauthInvitationKey);
 }
+function googleStatusCopy(){
+ const status=el('google-status'),button=el('google');
+ const state=button.dataset.available;
+ status.hidden=el('login').hidden||state==='true'||!state;
+ status.textContent=state==='false'?({ru:'Вход через Google пока недоступен. Используйте вход по email.',az:'Google ilə giriş hələ əlçatan deyil. E-poçtla daxil olun.',en:'Google sign-in is not available yet. Sign in with email.'}[language]):({ru:'Не удалось проверить вход через Google. Попробуйте войти по email.',az:'Google ilə giriş yoxlanmadı. E-poçtla daxil olun.',en:'Could not check Google sign-in. Try signing in with email.'}[language]);
+ el('sync-link').textContent=({ru:'Синхронизация личных записей',az:'Şəxsi qeydlərin sinxronizasiyası',en:'Sync personal records'}[language]);
+ el('sync-link').href='../app/?lang='+language+'#profile';
+}
 async function configureGoogle(){
  try{
   const response=await fetch('https://lpsudmemxqkywkpixgae.supabase.co/auth/v1/settings',{
    headers:{apikey:supabasePublicKey},cache:'no-store'
   });
-  if(response.ok && (await response.json()).external?.google===true){
+  if(!response.ok)throw Error('settings');
+  if((await response.json()).external?.google===true){
    el('google').dataset.available='true';
    el('google').hidden=el('login').hidden;
-  }
- }catch{}
+  }else el('google').dataset.available='false';
+ }catch{el('google').dataset.available='unknown';}
+ googleStatusCopy();
 }
 el('google').onclick=async()=>{
  const button=el('google');
@@ -215,6 +226,7 @@ function show(mode){
  el('register').hidden=mode!=='login'||!pendingInvitation;
  el('gate').hidden=mode!=='login'||Boolean(pendingInvitation);
  el('google').hidden=mode!=='login'||el('google').dataset.available!=='true';
+ googleStatusCopy();
  el('invitation-note').hidden=mode!=='login'||!pendingInvitation;
  const revision=++accessRevision;
  el('retreat-access').textContent='';
@@ -327,7 +339,7 @@ async function refreshAccess(revision){
     }
     if(!checklist.data) return;
     const storage=retreatStorage(localStorage,{id:id+'.'+user});
-    checklistBody.innerHTML=renderRetreatPreparation(language,escape,storage,false,checklist.data);
+    checklistBody.innerHTML=renderRetreatPreparation(language,escape,storage,false,checklist.data,usesWhiteFormat(event));
     bindRetreatPreparation(checklistBody,language,storage);
    });
    group.append(organisation);

@@ -5,7 +5,7 @@ const recoveryKey = 'restart.cloud.recovery';
 const activePracticeKey = 'restart.cloud.practice.pending.v1';
 const journalDraftKey = 'restart.cloud.journal.pending.v1';
 export const createPilotClient = (createClient, config) => createClient(config.url,config.key,{
- auth:{flowType:'pkce',detectSessionInUrl:false,storageKey:'restart.cloud.auth.v1'}
+ auth:{flowType:'pkce',detectSessionInUrl:false,storageKey:config.storageKey||'restart.cloud.auth.v1'}
 });
 
 function authNotice(error, kind) {
@@ -16,7 +16,7 @@ function authNotice(error, kind) {
  return 'cloudFailed';
 }
 
-export function cloudAccount(client, onChange, guestLocale) {
+export function cloudAccount(client, onChange, guestLocale, {existingSessionOnly=false}={}) {
  const auth = client.auth;
  let user = null;
  let store = null;
@@ -83,7 +83,8 @@ export function cloudAccount(client, onChange, guestLocale) {
  }
 
  async function adopt(session, isRecovery = false) {
-  const nextUser = session?.user ?? null;
+  const nextUser = session?.user?.is_anonymous ? null : session?.user ?? null;
+  if(!nextUser)isRecovery=false;
   if (user?.id === nextUser?.id && recovery === isRecovery) {
    user = nextUser;
    if (!user) {
@@ -114,7 +115,7 @@ export function cloudAccount(client, onChange, guestLocale) {
 
  const successMessage = {register:'cloudCheckEmail',reset:'cloudCheckEmail',password:'cloudPasswordSaved',logout:'cloudSignedOut',login:'cloudSignedIn'};
  async function action(kind, fields = {}) {
-  if (busy) return false;
+  if (busy || (existingSessionOnly && kind!=='logout')) return false;
   busy = true;
   const redirectTo = new URL('./',location.href).href;
   try {
@@ -195,7 +196,7 @@ export function cloudAccount(client, onChange, guestLocale) {
     const callbackError = [url.searchParams,fragment].some(params=>
      params.has('error') || params.has('error_code') || params.has('access_token') || params.has('refresh_token'));
     let linkFailed = false;
-    if (url.searchParams.has('code') || callbackError) {
+    if (!existingSessionOnly && (url.searchParams.has('code') || callbackError)) {
      history.replaceState(null,'',url.pathname+'#account');
      if (callbackError || !code) linkFailed = true;
      else {

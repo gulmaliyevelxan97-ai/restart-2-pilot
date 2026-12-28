@@ -6,7 +6,7 @@ const uuid=/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 const valid=obj=>Array.isArray(obj) && obj.every(row=>uuid.test(row.id) && typeof row.title==='string' &&
  ['arrives_at','starts_at','ends_at'].every(key=>Number.isFinite(Date.parse(row[key]))));
 
-export async function loadRetreatCalendar() {
+export async function loadRetreatCalendarSnapshot() {
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),6000);
  try {
@@ -16,17 +16,28 @@ export async function loadRetreatCalendar() {
   if (!response.ok) throw Error('Calendar unavailable');
   const events=await response.json();
   if (!valid(events)) throw Error('Invalid calendar');
-  try { localStorage.setItem(cacheKey,JSON.stringify(events)); } catch {}
-  return events;
+  const fetchedAt=Date.now();
+  try { localStorage.setItem(cacheKey,JSON.stringify({events,fetchedAt})); } catch {}
+  return {events,status:'online',fetchedAt};
  } catch {
   try {
    const saved=JSON.parse(localStorage.getItem(cacheKey));
-   if (valid(saved)) return saved;
+   const events=Array.isArray(saved)?saved:saved?.events;
+   if (valid(events)) return {events,status:'cached',fetchedAt:Array.isArray(saved)?null:saved.fetchedAt};
   } catch {}
-  return [];
- } finally {
-  clearTimeout(timeout);
- }
+  return {events:[],status:'unavailable',fetchedAt:null};
+ } finally {clearTimeout(timeout);}
+}
+export async function loadRetreatCalendar(){return (await loadRetreatCalendarSnapshot()).events;}
+export async function readRetreatOffer(id){
+ if(!uuid.test(id||''))return null;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6000);
+ try{
+  const url=new URL(project+'/rest/v1/restart_retreat_offers');url.searchParams.set('event_id','eq.'+id);
+  url.searchParams.set('select','price_azn,capacity,whatsapp_url');
+  const response=await fetch(url,{headers:{apikey:publicKey},cache:'no-store',signal:controller.signal});
+  if(!response.ok)return null;const data=await response.json();return Array.isArray(data)?data[0]??null:null;
+ }catch{return null;}finally{clearTimeout(timer);}
 }
 
 export function calendarPhase(event,now=new Date()) {

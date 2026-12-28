@@ -29,17 +29,18 @@ export function mountGuestInquiry(root,{lang='ru',labels,eventId=null,onEvent=()
  const form=q('form'),message=q('[data-inquiry-message]'),code=q('[data-inquiry-code]'),status=q('[data-status-message]'),cancel=q('[data-status-cancel]');
  code.value=validReceipt(receipt)?receipt:'';
  if(code.value)q('[data-inquiry-status]').open=true;
- let retryReceipt=null;
+ let retryReceipt=null,retryPayload=null;
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(sending)return;
   const values=inquiryInput(Object.fromEntries(new FormData(form)));
   if(!values){message.textContent=labels.invalid;return;}
   sending=true;const button=form.querySelector('button');button.disabled=true;message.textContent=labels.sending;
   try{
-   retryReceipt??=randomReceipt();
+   const payload=JSON.stringify([eventId,values.name,values.email]);
+   if(!retryReceipt||retryPayload!==payload){retryReceipt=randomReceipt();retryPayload=payload;}
    const result=await rpc('restart_submit_guest_inquiry',{p_event:eventId,p_name:values.name,p_email:values.email,p_receipt:retryReceipt,p_consent:true});
    if(result!==true)throw Error('not saved');
-   receipt=retryReceipt;retryReceipt=null;save(receipt);code.value=receipt;form.reset();q('[data-inquiry-status]').open=true;status.textContent=s.pending;cancel.hidden=false;message.textContent=labels.success;onEvent('retreat_inquiry_sent');
+   receipt=retryReceipt;retryReceipt=null;retryPayload=null;save(receipt);code.value=receipt;form.reset();q('[data-inquiry-status]').open=true;status.textContent=s.pending;cancel.hidden=false;message.textContent=labels.success;onEvent('retreat_inquiry_sent');
   }catch{message.textContent=labels.fail;}finally{sending=false;button.disabled=false;}
  });
  async function lookup(doCancel=false){

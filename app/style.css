@@ -532,3 +532,18 @@ html{scroll-padding-block-end:var(--nav-clearance)}
 .retreat-hero .actions .button:not(.retreat-gold){color:#f8efd7;background:#1c3e32;border-color:#a99765}
 .retreat-hero--between .actions{flex-wrap:wrap}
 .panel summary{cursor:pointer;font-weight:650}
+
+/* RESTART 4.0: contrast, uncropped authentic media, comfortable touch targets. */
+.retreat-hero .retreat-next-status{background:#263e33;color:#fff3ce;border:1px solid #d2b97d80;padding:.75rem 1rem;border-radius:.65rem}
+.retreat-hero--between .retreat-next-status{color:#fff3ce!important}
+.retreat-hero .retreat-clock-grid span{color:#f4e9d1}
+.retreat-hero--rebirth-home .retreat-cover.retreat-video,.retreat-hero .retreat-video{object-fit:contain!important;max-height:min(52vh,520px);aspect-ratio:auto;background:#141e19}
+.retreat-hero .retreat-video-frame{max-height:none!important}
+.retreat-hero .retreat-hero-figure{max-width:100%;margin-inline:auto;min-width:0}
+.retreat-hero .retreat-live-cover{width:min(100%,540px)}
+.retreat-hero .retreat-edition{color:#f7e6b4;overflow-wrap:anywhere}
+.retreat-hero .retreat-clock{color:#f6f0df}
+.retreat-hero .retreat-gold{min-height:44px}
+.retreat-hero--rebirth-home .rebirth-date{display:none}
+.retreat-hero--rebirth-home .retreat-feature .panel{color:var(--text)}
+@media(max-width:480px){.retreat-hero--rebirth-home .retreat-video{max-height:48vh}.retreat-hero--rebirth-home .retreat-clock-grid>div{padding:.45rem .15rem}}

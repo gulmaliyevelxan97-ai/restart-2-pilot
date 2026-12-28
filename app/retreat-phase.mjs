@@ -20,3 +20,7 @@ export function practiceOfDay(now=new Date()){
  return practices[((index%practices.length)+practices.length)%practices.length];
 }
 export const isDecemberRebirth=event=>event?.title==='RESTART RETREAT — REBIRTH EXPERIENCE'&&Date.parse(event.starts_at)===Date.parse('2026-12-26T16:00:00+04:00');
+
+// January uses the confirmed white-clothing/overnight format; historical REBIRTH remains separate.
+export const isJanuaryRetreat=event=>Boolean(event?.title?.startsWith("RESTART RETREAT")&&Number.isFinite(Date.parse(event.starts_at))&&(()=>{const d=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Baku",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(event.starts_at)).map(x=>[x.type,x.value]));return d.year==="2027"&&d.month==="01"&&d.day==="09";})());
+export const usesWhiteFormat=event=>isDecemberRebirth(event)||isJanuaryRetreat(event);

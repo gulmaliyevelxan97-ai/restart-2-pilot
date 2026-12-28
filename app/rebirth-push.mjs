@@ -4,8 +4,9 @@ const apikey='sb_publishable_TF8t3aEV8EJWoVVCyKKrFA_tLo_-0e0';
 export async function rebirthPushCall(data,accessToken){
  const headers={'Content-Type':'application/json',apikey};
  if(accessToken)headers.Authorization='Bearer '+accessToken;
- const r=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify(data),cache:'no-store'});
- const result=await r.json();if(!r.ok)throw Error(result.error||'network');return result;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+ try{const r=await fetch(endpoint,{method:'POST',headers,body:JSON.stringify(data),cache:'no-store',signal:controller.signal});
+ const result=await r.json();if(!r.ok)throw Error(result.error||'network');return result;}finally{clearTimeout(timer);}
 }
 const storageKey='restart.rebirth.push.v1';
 const copy={
@@ -24,8 +25,9 @@ function identity(create=false){
 function decodeKey(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));}
 function subscriptionData(sub){const data=sub.toJSON();return {endpoint:data.endpoint,p256dh:data.keys?.p256dh,auth:data.keys?.auth};}
 async function registration(){
- const reg=await navigator.serviceWorker.getRegistration(location.href);
- if(!reg?.active||!reg.pushManager)throw Error('worker');return reg;
+ let reg=await navigator.serviceWorker.getRegistration(location.href);
+ if(!reg?.active){let timer;try{reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('worker')),5000);})]);}finally{clearTimeout(timer);}}
+ if(!reg?.active||!reg.pushManager||!location.href.startsWith(reg.scope))throw Error('worker');return reg;
 }
 export function renderRebirthPush(lang){
  const c=copy[lang]||copy.ru;
@@ -36,7 +38,7 @@ export function bindRebirthPush(root,lang){
  const c=copy[lang]||copy.ru;
  const q=s=>box.querySelector(s), status=q('[data-push-status]'),on=q('[data-push-enable]'),off=q('[data-push-disable]'),code=q('[data-push-code]'),idField=q('[data-push-id]');
  const supported=window.isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
- function display(enabled,id){status.textContent=c[enabled?5:6];on.disabled=false;on.hidden=enabled;off.hidden=!enabled;off.disabled=false;code.hidden=!enabled;idField.value=id||'';}
+ function display(enabled,id){status.textContent=enabled?c[5]:Notification.permission==='granted'?({ru:'Браузер разрешил уведомления. Нажми «Включить», чтобы восстановить подписку.',az:'Brauzer bildirişlərə icazə verdi. Abunəni bərpa etmək üçün aktiv et.',en:'Browser permission is granted. Select Enable to restore the subscription.'}[lang]||c[6]):c[6];on.disabled=false;on.hidden=enabled;off.hidden=!enabled;off.disabled=false;code.hidden=!enabled;idField.value=id||'';}
  async function refresh(){
   if(!supported){status.textContent=c[8];on.disabled=true;return;}
   if(Notification.permission==='denied'){status.textContent=c[7];on.disabled=true;off.hidden=!identitySafe();return;}
