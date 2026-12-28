@@ -11,8 +11,15 @@ const ui=applySiteLanguage(lang), c=publicCopy[lang], date=retreatDateFormat(lan
 const element=id=>document.getElementById(id);
 const text=(id,value)=>{if(element(id))element(id).textContent=value;};
 const formatRange=e=>typeof date.formatRange==='function'?date.formatRange(new Date(e.starts_at),new Date(e.ends_at)):date.format(new Date(e.starts_at))+' — '+date.format(new Date(e.ends_at));
-const localized={'hero-intro':'lead','participate-hero':'interest','open-app-hero':'app','hero-free':'noAccount','registration-title':'registration','registration-intro':'interestText','organizer-contact':'contact','notice-link':'nextNotice','footage-title':'footage','footage-note':'footageNote','footage-1':'footage1','footage-2':'footage2','reviews-title':'reviews','reviews-note':'reviewNote','faq-title':'faq'};
+const localized={'hero-intro':'lead','participate-hero':'interest','open-app-hero':'app','hero-free':'noAccount','registration-title':'registration','registration-intro':'interestText','notice-link':'nextNotice','footage-title':'footage','footage-note':'footageNote','footage-1':'footage1','footage-2':'footage2','reviews-title':'reviews','reviews-note':'reviewNote','faq-title':'faq'};
 for(const [id,key] of Object.entries(localized))text(id,c[key]);
+const loading={ru:['Обновляем календарь…','Загружаем форму заявки…','Написать организатору в WhatsApp','Личный кабинет (по желанию)','Галерея практик, листайте влево и вправо','Разделы ретрита','Информация о сайте'],az:['Təqvim yenilənir…','Müraciət forması yüklənir…','WhatsApp-da təşkilatçıya yaz','Şəxsi kabinet (istəyə bağlı)','Praktikalar qalereyası, sola və sağa sürüşdür','Retrit bölmələri','Sayt haqqında məlumat'],en:['Updating calendar…','Loading inquiry form…','Contact the organizer on WhatsApp','Personal account (optional)','Practice gallery, swipe left and right','Retreat sections','Site information']}[lang];
+text('next-date',loading[0]);text('schedule',loading[0]);text('registration-intro',loading[0]);text('registration-status',c.noAccount);text('inquiry-loading',loading[1]);text('organizer-contact',loading[2]);text('participant-link',loading[3]);
+element('practice-gallery')?.setAttribute('aria-label',loading[4]);
+document.querySelector('header nav')?.setAttribute('aria-label',loading[5]);
+document.querySelector('footer nav')?.setAttribute('aria-label',loading[6]);
+document.querySelectorAll('#practice-gallery figure').forEach(f=>{const img=f.querySelector('img'),caption=f.querySelector('figcaption');if(img&&caption)img.alt=caption.textContent.trim();});
+
 for(let i=1;i<=4;i++){text('faq-'+i,c['faq'+i]);text('answer-'+i,c['answer'+i]);}
 document.querySelector('.practices li:nth-child(5) span').textContent={ru:'Практика с огнём. Индивидуальный огненный массаж — отдельно, по желанию и при соблюдении мер безопасности.',az:'Odla praktika. Fərdi od masajı ayrıca, könüllü və təhlükəsizlik qaydaları ilə.',en:'A fire practice. Individual fire massage is separate and optional, subject to safety measures.'}[lang];
 document.querySelector('.practices li:nth-child(7) span').textContent={ru:'Музыка, караоке, духовные танцы, общение и секретная программа.',az:'Musiqi, karaoke, ruhani rəqslər, ünsiyyət və gizli proqram.',en:'Music, karaoke, spiritual dance, connection and a secret programme.'}[lang];
