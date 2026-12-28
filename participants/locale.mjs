@@ -58,6 +58,8 @@ const words={
  }
 };
 export function participantLanguage(){
+ const linked=new URL(location.href).searchParams.get('lang');
+ if(['ru','az','en'].includes(linked))return linked;
  const saved=localStorage.getItem('restart.participant.language');
  return ['ru','az','en'].includes(saved)?saved:'ru';
 }

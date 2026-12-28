@@ -20,3 +20,6 @@ textarea{box-sizing:border-box;max-width:100%;width:100%;font:inherit;color:inhe
 
 .push-diagnostics summary{cursor:pointer;margin-block:.6rem}
 #push-diagnostics{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem}
+.guest-inquiry-row{padding:1rem 0;border-top:1px solid #d5c6a44d;overflow-wrap:anywhere}
+#guest-inquiry-admin details{margin-block:1rem}
+#guest-inquiry-admin button{min-height:44px}

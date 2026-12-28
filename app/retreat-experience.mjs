@@ -1,11 +1,12 @@
 import {renderRebirthPush} from './rebirth-push.mjs';
-import {novemberRetreat,retreatDateFormat} from './retreat-calendar.mjs';
+import {novemberRetreat,retreatDateFormat,calendarPhase} from './retreat-calendar.mjs';
 import {renderRetreatHeroClock,renderRetreatOfficial,renderRetreatCalendarEvent} from './retreat-official.mjs';
 import {retreatChecklistCount} from './retreat-preparation.mjs';
 import {readRetreatLetter} from './retreat-letter.mjs';
 import {readRetreatIntention,retreatGuidedComplete} from './retreat-intention.mjs';
 import {languages} from './state.mjs';
 
+import {practiceOfDay,isDecemberRebirth} from './retreat-phase.mjs';
 import {renderRetreatOpening} from './retreat-opening.mjs';
 
 const title = 'RESTART RETREAT';
@@ -108,14 +109,17 @@ export function retreatSection(id) {
  return sections.some(([section])=>section===id) ? id : '';
 }
 
-export function renderRetreatExperience(lang,{section='',signedIn=false,intention='',preparation='',reflection='',letter='',now=new Date(),event,history=[],storage,session,esc}={}) {
+export function renderRetreatExperience(lang,{section='',signedIn=false,intention='',preparation='',reflection='',letter='',now=new Date(),event,history=[],storage,session,esc,calendarLoaded=true}={}) {
  const t=translator(lang);
  const link=(route,label)=>'<a class="button" href="#'+route+'">'+t(label)+'</a>';
  const panel=(key,body)=>'<section class="panel retreat-panel"><h2>'+t(key)+'</h2>'+body+'</section>';
  const restricted='<p>'+t('guest')+'</p>';
  const language=Math.max(0,languages.indexOf(lang));
- if (!event && esc) return '<section class="panel"><h1>RESTART RETREAT</h1><p role="status">'+['Загружается информация о ретрите. Если она не появилась, обнови страницу.','Retrit haqqında məlumat yüklənir. Məlumat görünməsə, səhifəni yenilə.','Loading retreat information. Refresh the page if it does not appear.'][language]+'</p></section>';
- const rebirth=event?.title==='RESTART RETREAT — REBIRTH EXPERIENCE';
+ if (!event && esc) return renderBetweenRetreats(lang,history,esc,now,calendarLoaded);
+ const phase=event?calendarPhase(event,now):'preparation';
+ const archived=phase==='ended';
+ const underway=phase==='inProgress';
+ const rebirth=isDecemberRebirth(event);
  const prepCount=retreatChecklistCount(storage,rebirth);
  const programmeLabel=['Что тебя ждёт','Səni nə gözləyir','What to expect'][language];
  const descriptions=[
@@ -131,7 +135,7 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
  const saved=['Сохранено','Saxlanılıb','Saved'][language];
  const statuses=[prepCount===6?saved:prepCount?prepCount+' / 6':'', '',(readRetreatIntention(session)||retreatGuidedComplete('intention',session))?saved:'',
   '', '',readRetreatLetter(storage).text?saved:'',''];
- const returnUpcoming=event?.id===novemberRetreat && !section?'<p><a href="?#retreat">'+['К предстоящему ретриту','Növbəti retritə keç','Go to the upcoming retreat'][language]+'</a></p>':'';
+ const returnUpcoming=archived && !section?'<p><a href="?#retreat">'+['К главному экрану','Əsas ekrana qayıt','Back to the home screen'][language]+'</a></p>':'';
  const historyLink=history.length && !section?'<section class="panel"><h2>'+['История ретритов','Retritlərin tarixçəsi','Retreat history'][language]+'</h2>'+
   history.map(row=>'<p><a href="?retreat='+row.id+'#retreat">'+retreatDateFormat(lang,false).format(new Date(row.starts_at))+' · '+esc(row.title)+'</a></p>').join('')+'</section>':'';
  const details=opts=>esc?renderRetreatCalendarEvent(lang,event,opts):renderRetreatOfficial(lang,opts);
@@ -178,19 +182,19 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
   ['Утренняя йога, медитация и совместный завтрак','Səhər yoqası, meditasiya və birgə səhər yeməyi','Morning yoga, meditation and shared breakfast'],
   ['Особенная секретная программа','Xüsusi gizli proqram','A special secret programme']
  ];
- const concept=rebirth?'<section class="panel retreat-panel rebirth-concept"><h2>'+programmeLabel+'</h2><ul class="rebirth-practices">'+practiceItems.map(item=>'<li>'+item[language]+'</li>').join('')+'</ul><p class="muted">'+['Порядок практик остаётся сюрпризом. Участие в каждой практике добровольное.','Praktikaların ardıcıllığı sürpriz olaraq qalır. Hər praktikada iştirak könüllüdür.','The order of practices remains a surprise. Each practice is optional.'][language]+'</p><p class="rebirth-facts">'+rebirthFacts+'</p></section>':panel('concept','<p>WHITE &amp; BLACK EXPERIENCE</p><div class="retreat-experiences">'+
+ const concept=(!rebirth&&event?.title&&!event.title.includes('WHITE & BLACK'))?panel('welcome','<p>'+t('philosophy')+'</p><a class="button" href="../#calendar">'+programmeLabel+'</a>'):rebirth?'<section class="panel retreat-panel rebirth-concept"><h2>'+programmeLabel+'</h2><ul class="rebirth-practices">'+practiceItems.map(item=>'<li>'+item[language]+'</li>').join('')+'</ul><p class="muted">'+['Порядок практик остаётся сюрпризом. Участие в каждой практике добровольное.','Praktikaların ardıcıllığı sürpriz olaraq qalır. Hər praktikada iştirak könüllüdür.','The order of practices remains a surprise. Each practice is optional.'][language]+'</p><p class="rebirth-facts">'+rebirthFacts+'</p></section>':panel('concept','<p>WHITE &amp; BLACK EXPERIENCE</p><div class="retreat-experiences">'+
   '<details class="retreat-white"><summary>WHITE EXPERIENCE</summary><p>'+t('white')+'</p>'+conceptImage('white-concept.webp')+'</details>'+
   '<details class="retreat-black"><summary>BLACK EXPERIENCE</summary><p>'+t('black')+'</p>'+conceptImage('black-concept.webp')+'</details></div>');
- const attire=rebirth?panel('dress','<p>'+['Удобная белая одежда. Второй комплект не нужен.','Rahat ağ geyim. İkinci geyim dəsti lazım deyil.','Comfortable white clothing. No second outfit needed.'][language]+'</p>'):panel('dress','<div class="retreat-experiences"><article class="retreat-white"><h3>WHITE EXPERIENCE</h3><p>'+
+ const attire=(!rebirth&&event?.title&&!event.title.includes('WHITE & BLACK'))?panel('dress','<p>'+t('pending')+'</p>'):rebirth?panel('dress','<p>'+['Удобная белая одежда. Второй комплект не нужен.','Rahat ağ geyim. İkinci geyim dəsti lazım deyil.','Comfortable white clothing. No second outfit needed.'][language]+'</p>'):panel('dress','<div class="retreat-experiences"><article class="retreat-white"><h3>WHITE EXPERIENCE</h3><p>'+
   t('whiteAttire')+'</p>'+conceptImage('white-concept.webp')+'</article><article class="retreat-black"><h3>BLACK EXPERIENCE</h3><p>'+
   t('blackAttire')+'</p>'+conceptImage('black-concept.webp')+'</article></div>');
- const primary='<div class="retreat-primary">'+(rebirth?'<a class="button" href="#retreat/preparation">'+['Начать подготовку','Hazırlığa başla','Start preparing'][language]+'</a>':link('retreat/opening','opening'))+'</div>';
+ const primary='<div class="retreat-primary">'+(archived?'<a class="button" href="#retreat/after">'+['Продолжить после ретрита','Retritdən sonra davam et','Continue after the retreat'][language]+'</a>':underway?'<a class="button" href="#retreat/programme">'+['Программа ретрита','Retritin proqramı','Retreat programme'][language]+'</a>':rebirth?'<a class="button" href="#retreat/preparation">'+['Начать подготовку','Hazırlığa başla','Start preparing'][language]+'</a>':link('retreat/opening','opening'))+'</div>';
  const content={
-  '':()=>(rebirth?'':welcome)+panel('practiceGallery',practiceGallery)+(rebirth?renderRetreatReviews(language):'')+ (signedIn?'<div id="retreat-event-details-outlet"></div>':'')+concept,
+  '':()=>(archived?'':rebirth?'':welcome)+panel('practiceGallery',practiceGallery)+(rebirth?renderRetreatReviews(language):'')+ (signedIn?'<div id="retreat-event-details-outlet"></div>':'')+concept,
   programme:()=>details({programme:true})+(signedIn?panel('programme',link('retreat-programme','programme')):'')+concept,
   opening:()=>panel('opening',(event?.id===novemberRetreat?'<div class="retreat-villa-gallery">'+photo('villa.webp','villa')+photo('villa-pool.webp','pool')+photo('villa-lounge.webp','lounge')+'</div>':practiceGallery)+
     details({summaryOnly:true})+
-    (signedIn?'<div id="retreat-event-details-outlet"></div>':'<p>'+['Адрес организатор сообщит после подтверждения участия в WhatsApp.','Ünvanı təşkilatçı iştirak WhatsApp vasitəsilə təsdiqləndikdən sonra bildirəcək.','The organizer will share the address after attendance is confirmed on WhatsApp.'][language]+'</p>'))+attire+panel('packing','<p>'+(rebirth?['Вода, удобная белая одежда, тёплая кофта и личные вещи. Если планируешь остаться, возьми принадлежности для ночёвки.','Su, rahat ağ geyim, isti üst geyim və şəxsi əşyalar. Gecələyəcəksənsə, bunun üçün lazım olan əşyaları da götür.','Bring water, comfortable white clothing, a warm layer and personal essentials. Pack overnight items if you plan to stay.'][language]:t('packingNote'))+'</p>')+panel('rules','<ul class="retreat-rules">'+['presence','principles','support'].map((key,i)=>
+    (signedIn?'<div id="retreat-event-details-outlet"></div>':'<p>'+['Адрес организатор сообщит после подтверждения участия в WhatsApp.','Ünvanı təşkilatçı iştirak WhatsApp vasitəsilə təsdiqləndikdən sonra bildirəcək.','The organizer will share the address after attendance is confirmed on WhatsApp.'][language]+'</p>'))+attire+panel('packing','<p>'+(rebirth?['Вода, удобная белая одежда, тёплая кофта и личные вещи. Если планируешь остаться, возьми принадлежности для ночёвки.','Su, rahat ağ geyim, isti üst geyim və şəxsi əşyalar. Gecələyəcəksənsə, bunun üçün lazım olan əşyaları da götür.','Bring water, comfortable white clothing, a warm layer and personal essentials. Pack overnight items if you plan to stay.'][language]:event?.title?.includes('WHITE & BLACK')?t('packingNote'):t('pending'))+'</p>')+panel('rules','<ul class="retreat-rules">'+['presence','principles','support'].map((key,i)=>
      '<li><span aria-hidden="true">'+['◇','✓','↔'][i]+'</span>'+t(key)+'</li>').join('')+'</ul>')+
     '<section id="retreat-checklist" class="panel retreat-panel"><h2>'+t('checklist')+'</h2>'+preparation+'</section>'+renderRetreatOpening(lang),
   preparation:()=>flow+(rebirth?panel('checklist',preparation):
@@ -202,17 +206,31 @@ export function renderRetreatExperience(lang,{section='',signedIn=false,intentio
    panel('after','<p>'+t('followup')+'</p>'+link('retreat/intention','myIntention')+link('retreat/letter','letter')+'<div class="retreat-next-step"><h3>'+t('nextStep')+'</h3><div class="actions">'+link('journal','journal')+link('practice/meditation','meditate')+'</div></div>'+
     (signedIn?'<div class="actions">'+link('retreat-forms','intention')+link('retreat-connect','connect')+'</div>':'')+'<p>'+t('closing')+'</p>')
  };
- const liveHome=rebirth&&!section;
+ const liveHome=rebirth&&!section&&!archived;
  const titleMarkup='<h1>RESTART RETREAT</h1><p class="retreat-edition">'+(event && esc && event.title!=='RESTART RETREAT — WHITE & BLACK EXPERIENCE'?esc(event.title.replace(/^RESTART RETREAT\s*[—–-]\s*/,'')):'WHITE &amp; BLACK EXPERIENCE')+'</p>';
  const clock=()=>event || !esc?renderRetreatHeroClock(lang,now,event):'';
  const stillCover=()=>'<figure class="retreat-hero-figure"><img class="retreat-photo retreat-cover" src="'+media+heroImage+'" alt="" width="1536" height="1024" fetchpriority="high" decoding="async"><figcaption>'+t('atmosphere')+'</figcaption></figure>';
  return back+'<header class="retreat-feature retreat-hero retreat-hero--edition'+(liveHome?' retreat-hero--rebirth-home':'')+'">'+(liveHome?clock():'')+titleMarkup+
   (liveHome?'':'<span class="eyebrow">BODY · MIND · SPIRIT</span>')+
-  (section?'':(liveHome?renderRebirthCover(language)+'<p class="rebirth-date">'+rebirthDates+'</p><p class="rebirth-facts">'+rebirthFacts+'</p><span class="eyebrow">BODY · MIND · SPIRIT</span><p class="rebirth-lead">'+rebirthLead+'</p>':clock()+stillCover())+
-   details({summaryOnly:true})+(rebirth?'':primary)+
-   '<div class="retreat-check-progress"><label for="retreat-home-progress">'+t('checklist')+' · '+prepCount+' / 6</label>'+
-   '<progress id="retreat-home-progress" value="'+prepCount+'" max="6"></progress></div>')+'</header>'+
-  (!section&&rebirth?welcome:'')+nav+content[retreatSection(section)]()+returnUpcoming+historyLink+(liveHome?primary+renderRebirthPush(lang):'');
+  (section?'':(liveHome?renderRebirthCover(language)+'<p class="rebirth-date">'+rebirthDates+'</p><p class="rebirth-facts">'+rebirthFacts+'</p><span class="eyebrow">BODY · MIND · SPIRIT</span><p class="rebirth-lead">'+rebirthLead+'</p>':clock()+(rebirth?renderRebirthCover(language):stillCover()))+
+   details({summaryOnly:true})+(!archived&&!underway?'<div class="actions"><a class="button" href="../?lang='+lang+'#registration">'+(event?.registration_open&&!event.preliminary?['Участвовать в ретрите','Retritdə iştirak et','Join the retreat'][language]:['Узнать о ретрите','Retrit barədə öyrən','Learn about the retreat'][language])+'</a></div>':'')+(liveHome?'':primary)+
+   (archived||underway?'':'<div class="retreat-check-progress"><label for="retreat-home-progress">'+t('checklist')+' · '+prepCount+' / 6</label>'+
+   '<progress id="retreat-home-progress" value="'+prepCount+'" max="6"></progress></div>'))+'</header>'+
+  (!section&&rebirth&&!archived?welcome:'')+nav+content[retreatSection(section)]()+returnUpcoming+historyLink+(liveHome?primary+renderRebirthPush(lang):'');
+}
+
+export function renderBetweenRetreats(lang,history=[],esc=(s)=>String(s),now=new Date(),loaded=true){
+ const i=Math.max(0,languages.indexOf(lang));
+ const l=(ru,az,en)=>[ru,az,en][i];
+ const latest=[...history].sort((a,b)=>Date.parse(b.starts_at)-Date.parse(a.starts_at))[0];
+ const practice=practiceOfDay(now);
+ const names={meditation:l('Медитация','Meditasiya','Meditation'),yoga:l('Йога','Yoqa','Yoga'),breathing:l('Спокойное дыхание','Sakit nəfəs','Gentle breathing'),mobility:l('Свободное движение','Sərbəst hərəkət','Free movement'),strength:l('Силовая практика','Güc məşqi','Strength practice'),recovery:l('Восстановление','Bərpa','Recovery')};
+ const archive=latest?'<section class="panel"><h2>'+l('Последний ретрит','Son retrit','Latest retreat')+'</h2><p>'+esc(latest.title)+'</p><p>'+retreatDateFormat(lang,false).format(new Date(latest.starts_at))+'</p><div class="actions"><a class="button" href="?retreat='+esc(latest.id)+'#retreat">'+l('Вспомнить ретрит','Retriti xatırla','Revisit the retreat')+'</a><a class="button" href="?retreat='+esc(latest.id)+'#retreat/after">'+l('После ретрита','Retritdən sonra','After the retreat')+'</a></div></section>':'';
+ const historyMarkup=history.length?'<details class="panel"><summary>'+l('История ретритов','Retritlərin tarixçəsi','Retreat history')+'</summary>'+[...history].sort((a,b)=>Date.parse(b.starts_at)-Date.parse(a.starts_at)).map(event=>'<p><a href="?retreat='+esc(event.id)+'#retreat">'+retreatDateFormat(lang,false).format(new Date(event.starts_at))+' · '+esc(event.title)+'</a></p>').join('')+'</details>':'';
+ return '<header class="retreat-feature retreat-hero retreat-hero--between"><span class="eyebrow">BODY · MIND · SPIRIT</span><h1>RESTART RETREAT</h1><p>'+l('Сила тела. Внутреннее спокойствие.','Bədənin gücü. Daxili sakitlik.','Strength of body. Inner calm.')+'</p><p class="retreat-next-status" role="status">'+(loaded?l('Следующая дата уточняется','Növbəti tarix dəqiqləşdirilir','Next date to be announced'):l('Обновляем календарь…','Təqvim yenilənir…','Updating the calendar…'))+'</p><div class="actions"><a class="button retreat-gold" href="../?lang='+lang+'#registration">'+l('Узнать о следующем ретрите','Növbəti retrit barədə öyrən','Find out about the next retreat')+'</a><a class="button" href="#practices">'+l('Практики','Praktikalar','Practices')+'</a></div>'+renderRebirthCover(i)+'</header>'+
+ '<section class="panel"><h2>'+l('Практика дня','Günün praktikası','Practice of the day')+'</h2><p>'+names[practice]+'</p><a class="button" href="#practice/'+practice+'">'+l('Начать практику','Praktikaya başla','Start practice')+'</a></section>'+archive+renderRebirthPush(lang)+
+ '<details class="panel"><summary>'+l('Отзывы и атмосфера RESTART','RESTART rəyləri və atmosferi','RESTART voices and atmosphere')+'</summary>'+renderAuthenticPracticeGallery(i,l('Кадры ретритов','Retrit kadrları','Retreat footage'))+renderRetreatReviews(i)+'</details>'+historyMarkup+
+ '<section class="panel"><h2>'+l('Твой путь','Sənin yolun','Your journey')+'</h2><div class="actions"><a class="button" href="#mentor">'+l('Наставник','Mentor','Mentor')+'</a><a class="button" href="#path">'+l('Прогресс','İrəliləyiş','Progress')+'</a><a class="button" href="../participants/">'+l('Личный кабинет','Şəxsi kabinet','Personal account')+'</a></div></section>';
 }
 
 

@@ -1,0 +1,59 @@
+// Guest enquiries: a random device-held receipt acts only as a capability for status/cancellation.
+// No email or name is sent to analytics. No payment or reservation is implied.
+const endpoint='https://lpsudmemxqkywkpixgae.supabase.co/rest/v1/rpc/';
+const key='sb_publishable_TF8t3aEV8EJWoVVCyKKrFA_tLo_-0e0';
+const storage='restart.guest.inquiry.receipt.v1';
+const statusLabels={
+ ru:{title:'Моя заявка',check:'Проверить статус',cancel:'Отменить заявку',forget:'Удалить код с устройства',new:'Новая заявка',receipt:'Личный код заявки (не передавай другим)',missing:'Заявка не найдена',pending:'На рассмотрении',confirmed:'Подтверждена',waitlist:'Лист ожидания',paid:'Оплата подтверждена организатором',cancelled:'Отменена',completed:'Завершена',declined:'Отклонена',restore:'Восстановить по коду',confirm:'Отменить эту заявку?'},
+ az:{title:'Müraciətim',check:'Statusu yoxla',cancel:'Müraciəti ləğv et',forget:'Kodu cihazdan sil',new:'Yeni müraciət',receipt:'Müraciətin şəxsi kodu (başqaları ilə paylaşma)',missing:'Müraciət tapılmadı',pending:'Baxılır',confirmed:'Təsdiqlənib',waitlist:'Gözləmə siyahısı',paid:'Ödəniş təşkilatçı tərəfindən təsdiqlənib',cancelled:'Ləğv edilib',completed:'Tamamlanıb',declined:'Rədd edilib',restore:'Kodla bərpa et',confirm:'Bu müraciəti ləğv edək?'},
+ en:{title:'My inquiry',check:'Check status',cancel:'Cancel inquiry',forget:'Remove code from this device',new:'New inquiry',receipt:'Private inquiry code (do not share)',missing:'Inquiry not found',pending:'Pending review',confirmed:'Confirmed',waitlist:'Waitlist',paid:'Payment confirmed by organizer',cancelled:'Cancelled',completed:'Completed',declined:'Declined',restore:'Recover with code',confirm:'Cancel this inquiry?'}
+};
+export function inquiryInput(values){
+ const name=String(values.name||'').trim(), email=String(values.email||'').trim().toLowerCase();
+ return name.length>0&&name.length<=100&&!/[\u0000-\u001f\u007f]/.test(name)&&email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&values.consent==='yes'&&!values.website?{name,email}:null;
+}
+async function rpc(name,body){
+ const response=await fetch(endpoint+name,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(15000)});
+ if(!response.ok)throw Error('inquiry request failed');return response.json();
+}
+const validReceipt=code=>typeof code==='string'&&/^[a-f0-9]{64}$/.test(code);
+function read(){try{return localStorage.getItem(storage)||'';}catch{return '';}}
+function save(code){try{code?localStorage.setItem(storage,code):localStorage.removeItem(storage);}catch{}}
+function randomReceipt(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');}
+export function mountGuestInquiry(root,{lang='ru',labels,eventId=null,onEvent=()=>{}}){
+ if(!root)return;
+ const s=statusLabels[lang]||statusLabels.ru;
+ let receipt=read(), sending=false;
+ root.innerHTML='<form data-inquiry-form><label>'+labels.name+'<input name="name" autocomplete="given-name" required maxlength="100"></label><label>'+labels.email+'<input name="email" autocomplete="email" type="email" required maxlength="254"></label><label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><label class="inquiry-consent"><input type="checkbox" name="consent" value="yes" required><span>'+labels.consent+' <a href="./privacy/'+(lang==='ru'?'':lang+'/')+'">'+labels.privacy+'</a></span></label><button class="button" type="submit">'+labels.send+'</button><p role="status" data-inquiry-message></p></form><details data-inquiry-status><summary>'+s.title+'</summary><p><label>'+s.receipt+'<input type="text" data-inquiry-code autocomplete="off" spellcheck="false" maxlength="64"></label></p><div class="hero-actions"><button class="button secondary-button" type="button" data-status-check>'+s.check+'</button><button class="button secondary-button" type="button" data-status-cancel hidden>'+s.cancel+'</button><button class="button secondary-button" type="button" data-status-forget>'+s.forget+'</button></div><p role="status" data-status-message></p></details>';
+ const q=sel=>root.querySelector(sel);
+ const form=q('form'),message=q('[data-inquiry-message]'),code=q('[data-inquiry-code]'),status=q('[data-status-message]'),cancel=q('[data-status-cancel]');
+ code.value=validReceipt(receipt)?receipt:'';
+ if(code.value)q('[data-inquiry-status]').open=true;
+ let retryReceipt=null;
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();if(sending)return;
+  const values=inquiryInput(Object.fromEntries(new FormData(form)));
+  if(!values){message.textContent=labels.invalid;return;}
+  sending=true;const button=form.querySelector('button');button.disabled=true;message.textContent=labels.sending;
+  try{
+   retryReceipt??=randomReceipt();
+   const result=await rpc('restart_submit_guest_inquiry',{p_event:eventId,p_name:values.name,p_email:values.email,p_receipt:retryReceipt,p_consent:true});
+   if(result!==true)throw Error('not saved');
+   receipt=retryReceipt;retryReceipt=null;save(receipt);code.value=receipt;form.reset();q('[data-inquiry-status]').open=true;status.textContent=s.pending;cancel.hidden=false;message.textContent=labels.success;onEvent('retreat_inquiry_sent');
+  }catch{message.textContent=labels.fail;}finally{sending=false;button.disabled=false;}
+ });
+ async function lookup(doCancel=false){
+  if(sending)return;const value=code.value.trim();
+  if(!validReceipt(value)){status.textContent=s.missing;return;}
+  if(doCancel&&!window.confirm(s.confirm))return;
+  sending=true;status.textContent=labels.sending;cancel.disabled=true;q('[data-status-check]').disabled=true;
+  try{
+   const result=await rpc('restart_guest_inquiry_access',{p_receipt:value,p_cancel:doCancel});
+   if(!Object.hasOwn(s,result??'')){status.textContent=s.missing;cancel.hidden=true;return;}
+   receipt=value;save(receipt);status.textContent=s[result];cancel.hidden=!['pending','waitlist','confirmed'].includes(result);
+  }catch{status.textContent=labels.fail;}finally{sending=false;cancel.disabled=false;q('[data-status-check]').disabled=false;}
+ }
+ q('[data-status-check]').onclick=()=>lookup();
+ cancel.onclick=()=>lookup(true);
+ q('[data-status-forget]').onclick=()=>{save('');receipt='';code.value='';status.textContent='';cancel.hidden=true;};
+}

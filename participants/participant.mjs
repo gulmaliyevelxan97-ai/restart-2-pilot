@@ -1,3 +1,4 @@
+import {mountInquiryAdmin,hideInquiryAdmin} from './inquiry-admin.mjs';
 import {mountRebirthAdmin,hideRebirthAdmin} from './rebirth-push-admin.mjs';
 import {addPrivateNotes} from './private-notes.mjs';
 import {notifications} from './notifications.mjs?v=2026.12.01.4';
@@ -5,6 +6,7 @@ import {participantLanguage,localize,translateParticipant} from './locale.mjs?v=
 import {retreatOfficialClock} from '../app/retreat-official.mjs';
 import {renderRetreatPreparation,bindRetreatPreparation} from '../app/retreat-preparation.mjs';
 import {loadRetreatCalendar,currentRetreat,calendarPhase,retreatDateFormat,retreatStorage} from '../app/retreat-calendar.mjs';
+import {retreatLifecycle} from '../app/retreat-phase.mjs';
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm';
 
 const supabasePublicKey="sb_publishable_TF8t3aEV8EJWoVVCyKKrFA_tLo_-0e0";
@@ -23,6 +25,7 @@ translateParticipant(language);
 const push=notifications({client,getLanguage:()=>language});
 el('participant-language').onchange=()=>{
  language=el('participant-language').value;
+ const localeUrl=new URL(location.href);if(localeUrl.searchParams.has('lang')){localeUrl.searchParams.set('lang',language);history.replaceState(history.state,'',localeUrl.href);}
  translateParticipant(language);
  guestAccessCopy();
  renderEventHeader();
@@ -95,9 +98,7 @@ function renderEventHeader(){
  updateRetreatCountdown();
 }
 void calendarPromise.then(events=>{
- const scheduled=currentRetreat(events);
- featuredRetreat=scheduled && calendarPhase(scheduled)!=='ended'?scheduled:
-  calendarPhase(announcedEdition)!=='ended'?announcedEdition:scheduled;
+ featuredRetreat=retreatLifecycle(events).event;
  renderEventHeader();
  if(featuredRetreat && calendarPhase(featuredRetreat)!=='ended'){
   const timer=setInterval(()=>{
@@ -210,7 +211,7 @@ function show(mode){
  }
  el('resend-confirmation').hidden=true;
  el('participant-nav').hidden=mode!=='account';
- if(mode!=='account'){hideRebirthAdmin();resetMentorInvite();void push.sync(null);}
+ if(mode!=='account'){hideRebirthAdmin();hideInquiryAdmin();resetMentorInvite();void push.sync(null);}
  el('register').hidden=mode!=='login'||!pendingInvitation;
  el('gate').hidden=mode!=='login'||Boolean(pendingInvitation);
  el('google').hidden=mode!=='login'||el('google').dataset.available!=='true';
@@ -238,6 +239,7 @@ async function refreshAccess(revision){
   el('participant-greeting').textContent=account.user_metadata?.full_name || 'RESTART RETREAT';
   void push.sync(account).catch(()=>{});
   void mountRebirthAdmin(client,language,()=>revision===accessRevision&&!el('account').hidden).catch(()=>{});
+  void mountInquiryAdmin(client,language,()=>revision===accessRevision&&!el('account').hidden,account).catch(()=>{});
 
   let invitationRejected=false;
   if(pendingInvitation){
