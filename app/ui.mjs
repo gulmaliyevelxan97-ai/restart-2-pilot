@@ -1,3 +1,4 @@
+import {renderMentorPage,bindMentorMedia} from './mentor-page.mjs?v=2026.12.30.1';
 import {renderContinuity,renderBackup,bindDeviceTools} from './device-tools.mjs';
 import {initRetreatUsage,updateRetreatUsage} from './retreat-usage.mjs';
 import {bindRebirthPush} from './rebirth-push.mjs?v=2026.12.29.5';
@@ -57,6 +58,8 @@ function syncSeenReminders() {
 let cloud;
 let pilotClient;
 let renderSequence = 0;
+let cleanupMentorMedia=()=>{};
+let changingLanguage=false;
 const screen = $('#screen');
 $('#skip-to-content').addEventListener('click',()=>{
  screen.focus();
@@ -375,20 +378,7 @@ function profile() {
 }
 
 function mentor() {
- const {history, background, teaching, pillars, work} = mentorContent;
- return `<a class="link back" href="#retreat">← ${t('retreatTab')}</a>
- <div class="mentor-hero">
- <div class="mentor-intro"><p class="eyebrow">${t('mentor')}</p><h1>Elxan Gülmalıyev</h1>
- <p>${t('mentorRole')}</p><p>${tr(['Преподаватель Академии физической культуры','Bədən Tərbiyəsi Akademiyasının müəllimi','Physical Education Academy instructor'])}</p><div class="actions"><a class="button" href="https://www.instagram.com/elxanaze001/" target="_blank" rel="noopener noreferrer">Instagram · @elxanaze001</a></div></div>
- </div>
- <div class="mentor-details">
- <section class="panel"><h2>${t('mentorStory')}</h2><p>${tr(history)}</p></section>
- <section class="panel"><h2>${t('mentorSport')}</h2><ul class="mentor-achievements">${background.map(item=>`<li>${tr(item)}</li>`).join('')}</ul></section>
- <section class="panel"><h2>${tr(['Направления работы','Fəaliyyət istiqamətləri','Areas of work'])}</h2><ul class="mentor-achievements">${work.map(item=>`<li>${tr(item)}</li>`).join('')}</ul></section>
- <section class="panel"><h2>${t('mentorTeaching')}</h2><p>${tr(teaching)}</p></section>
- <section class="mentor-pillars"><h2>${t('mentorPillars')}</h2><dl>${Object.entries(pillars).map(([name,copy])=>
-  `<div class="panel"><dt>${name}</dt><dd>${tr(copy)}</dd></div>`).join('')}</dl></section>
- </div>`;
+ return renderMentorPage({lang:lang(),t,tr,content:mentorContent});
 }
 
 function importCounts(counts) {
@@ -576,6 +566,7 @@ function render() {
  document.documentElement.lang = lang();
  updateRetreatUsage(current,lang());
  $('#language').value = lang();
+ for(const button of document.querySelectorAll('[data-app-language]'))button.setAttribute('aria-pressed',String(button.dataset.appLanguage===lang()));
  $('#skip-to-content').textContent = tr(['К содержанию','Məzmuna keç','Skip to content']);
  const calendar = $('#schedule-link');
  calendar.innerHTML = icon('schedule');
@@ -588,6 +579,7 @@ function render() {
  const tabLabel = name => t({retreat:'retreatTab',daily:'today',path:'pathTab',academy:'academyTab',mentor:'mentorTab'}[name] || name);
  $('#tabs').innerHTML = tabs.map(name=>`<a href="#${name}" ${activeTab===name?'aria-current="page"':''}>${icon(name==='retreat'?'today':name)}<span>${tabLabel(name)}</span></a>`).join('');
  document.title = current.name==='retreat'?'RESTART RETREAT':'RESTART · '+tabLabel(current.name==='practice'?'practices':current.name);
+ cleanupMentorMedia();cleanupMentorMedia=()=>{};
  screen.innerHTML = cloud?.user && !cloud.state && current.name!=='account'
   ? `<h1>${t('account')}</h1><p>${t(cloud.notice==='cloudLoadFailed'?'cloudLoadFailed':'cloudLoading')}</p><a class="button" href="#account">${t('account')}</a>`
   : current.name==='retreat-connect'
@@ -620,6 +612,7 @@ function render() {
  bindRetreatOfficial(screen,lang(),event);
  bindRebirthPush(screen,lang());
  bindRetreatCover(screen,lang());
+ if(current.name==='mentor')cleanupMentorMedia=bindMentorMedia(screen,lang());
  bindDeviceTools(screen,{lang:lang(),repo,refresh:render});
  const retreatOutlet = document.getElementById('retreat-mentor-outlet');
  if (retreatOutlet) {
@@ -694,7 +687,17 @@ function render() {
  refreshBanner();
 }
 
+for(const button of document.querySelectorAll('[data-app-language]'))button.addEventListener('click',()=>{
+ if(changingLanguage||button.dataset.appLanguage===lang())return;
+ const select=$('#language');select.value=button.dataset.appLanguage;
+ select.dispatchEvent(new Event('change'));
+});
 $('#language').addEventListener('change', async event=>{
+ if(changingLanguage||!languages.includes(event.target.value)||event.target.value===lang())return;
+ changingLanguage=true;
+ const controls=[...document.querySelectorAll('[data-app-language]')];
+ controls.forEach(b=>b.disabled=true);
+ try {
  const form = screen.querySelector('form');
  const inputs = form && Array.from(form.elements).filter(el=>el.name&&el.type!=='password').map(el=>[el.name,el.type==='checkbox'?el.checked:el.value]);
  const selection = event.target.value;
@@ -711,6 +714,7 @@ $('#language').addEventListener('change', async event=>{
   if (field && field.type==='checkbox') field.checked=value;
   else if (field) field.value=value;
  }
+ } finally {changingLanguage=false;controls.forEach(b=>b.disabled=false);}
 });
 
 function focusWeekDay(current) {

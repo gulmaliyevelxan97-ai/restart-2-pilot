@@ -56,6 +56,20 @@ const upcoming={id:'33333333-3333-4333-8333-333333333333',title:'Future test ret
  assert.ok((await page.locator('#screen').innerText()).includes('Ретрит завершён'));
  await page.locator('a[href="#retreat/after"]').first().click();await page.waitForFunction(()=>document.querySelector('#screen').innerText.includes('Это только начало'));
  await page.goto(base+'/app/#mentor');await page.getByText('Elxan Gülmalıyev',{exact:true}).waitFor();
+ assert.equal(await page.locator('[data-app-language]').count(),3);
+ assert.equal(await page.locator('[data-mentor-motion]').count(),2);
+ assert.equal(await page.locator('.mentor-gallery img').count(),3);
+ for(const language of ['az','en','ru']){
+  await page.locator('[data-app-language='+language+']').click();
+  await page.waitForFunction(lang=>document.documentElement.lang===lang,language);
+  assert.equal(await page.locator('[data-app-language='+language+']').getAttribute('aria-pressed'),'true');
+  assert.ok(await page.locator('#mentor-university').isVisible());
+  for(const width of [320,360,390,768]){
+   await page.setViewportSize({width,height:844});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mentor overflow '+language+' '+width);
+  }
+ }
+ await page.setViewportSize({width:390,height:844});
  await page.goto(base+'/app/#path');await page.getByText('Мой путь',{exact:true}).first().waitFor();
  calendar=[past,upcoming];await page.goto(base+'/?lang=en');await page.locator('#public-inquiry form').waitFor();assert.equal(await page.locator('#participate-hero').innerText(),'Join the retreat');assert.equal(await page.locator('#hero-facts').isVisible(),true);
  await page.goto(base+'/app/?lang=en#retreat');await page.locator('.retreat-hero--edition').waitFor();assert.ok((await page.locator('#screen').innerText()).includes('Future test retreat'));
