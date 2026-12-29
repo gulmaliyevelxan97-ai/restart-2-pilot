@@ -1,5 +1,5 @@
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-const pathByTarget={messages:'#messages',programme:'#programme',tasks:'#tasks',
+const pathByTarget={inquiries:'#guest-inquiry-admin',messages:'#messages',programme:'#programme',tasks:'#tasks',
  practice:'../app/#practice/meditation',retreat:'../app/#retreat'};
 const copy={
  ru:{

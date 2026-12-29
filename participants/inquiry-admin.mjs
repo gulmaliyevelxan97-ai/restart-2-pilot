@@ -1,3 +1,4 @@
+import {mountOwnerInquiryPush} from './owner-inquiry-push.mjs?v=2026.12.29.8';
 import {retreatCalendarEditor} from '../app/retreat-calendar-editor.mjs';
 import {mentorProgrammeEditor} from '../app/retreat-programme-editor.mjs';
 import {loadRetreatCalendar} from '../app/retreat-calendar.mjs?v=2026.12.29.5';
@@ -23,8 +24,9 @@ export async function mountInquiryAdmin(client,lang,current,user){
  let selected='',scope='event',busy=false;
  async function load(message=''){
   if(!current())return;
-  root.innerHTML='<h3>'+c.title+'</h3><p>'+c.intro+'</p><button data-inquiry-refresh type="button">'+c.refresh+'</button><p role="status">'+esc(message)+'</p><div data-offer></div><div data-roster></div><div data-inquiries></div>';
+  root.innerHTML='<h3>'+c.title+'</h3><p>'+c.intro+'</p><button data-inquiry-refresh type="button">'+c.refresh+'</button><p role="status">'+esc(message)+'</p><div data-owner-inquiry-push></div><div data-offer></div><div data-roster></div><div data-inquiries></div>';
   root.querySelector('[data-inquiry-refresh]').onclick=()=>load();
+  void mountOwnerInquiryPush({root:root.querySelector('[data-owner-inquiry-push]'),client,lang,current});
   try{
    const [events,offers]=await Promise.all([loadRetreatCalendar(),client.from('restart_retreat_offers').select('event_id,price_azn,capacity,whatsapp_url')]);
    if(!current())return;if(offers.error)throw Error('read');
@@ -76,4 +78,5 @@ export async function mountInquiryAdmin(client,lang,current,user){
   }catch{if(current())root.querySelector('[role=status]').textContent=c.error;}
  }
  await load();
+ if(current()&&location.hash==='#guest-inquiry-admin')root.scrollIntoView({block:'start'});
 }
